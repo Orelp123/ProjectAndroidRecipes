@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ProjectAndroidRecipes.Views.HomePage"
+             Title="HomePage">
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- סרגל עליון: לוגו, חיפוש, פעמון התראות -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="Auto,*,Auto,Auto"
+              ColumnSpacing="8"
+              Padding="20,16,20,12"
+              BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource OffBlack}}">
+
+            <!-- לוגו בפינה (אין פעולה) -->
+            <HorizontalStackLayout Grid.Column="0" Spacing="10" VerticalOptions="Center">
+                <Border WidthRequest="44" HeightRequest="44"
+                        BackgroundColor="{AppThemeBinding Light=#FBF7F0, Dark={StaticResource Gray950}}"
+                        Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}"
+                        StrokeThickness="1.5">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="22" />
+                    </Border.StrokeShape>
+                    <Label Text="🍲" FontSize="22"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <Label Text="מתכונים"
+                       FontSize="20"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <!-- אייקון חיפוש (מעבר לדף חיפוש) -->
+            <ImageButton Grid.Column="2"
+                         Source="search_icon.png"
+                         BackgroundColor="Transparent"
+                         Padding="10"
+                         VerticalOptions="Center"
+                         AutomationProperties.Name="חיפוש" />
+
+            <!-- פעמון התראות + עיגול אדום להתראות שלא נקראו -->
+            <Grid Grid.Column="3" WidthRequest="44" HeightRequest="44" VerticalOptions="Center">
+                <ImageButton Source="bell_icon.png"
+                             BackgroundColor="Transparent"
+                             Padding="10"
+                             AutomationProperties.Name="התראות" />
+
+                <Border WidthRequest="12" HeightRequest="12"
+                        BackgroundColor="#E53935"
+                        StrokeThickness="0"
+                        HorizontalOptions="End"
+                        VerticalOptions="Start"
+                        Margin="0,6,6,0"
+                        InputTransparent="True"
+                        IsVisible="{Binding HasUnreadNotifications}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="6" />
+                    </Border.StrokeShape>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- תוכן הדף הנגלל -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20,16,20,24" Spacing="24">
+
+                <!-- מתחת לסרגל: תגיות לקטגוריות (גלילה אופקית) -->
+                <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                    <HorizontalStackLayout x:Name="CategoriesContainer" Spacing="10">
+                        <Border Padding="16,8"
+                                BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="20" />
+                            </Border.StrokeShape>
+                            <Label Text="בוקר" FontAttributes="Bold" VerticalOptions="Center" />
+                        </Border>
+
+                        <Border Padding="16,8"
+                                BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="20" />
+                            </Border.StrokeShape>
+                            <Label Text="ארוחת ערב" FontAttributes="Bold" VerticalOptions="Center" />
+                        </Border>
+
+                        <Border Padding="16,8"
+                                BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="20" />
+                            </Border.StrokeShape>
+                            <Label Text="קינוחים" FontAttributes="Bold" VerticalOptions="Center" />
+                        </Border>
+                    </HorizontalStackLayout>
+                </ScrollView>
+
+                <!-- אזור 1: כרטיס גדול - מתכון היום -->
+                <!--<VerticalStackLayout Spacing="10">
+                    <Label Text="מתכון היום" FontSize="20" FontAttributes="Bold" />
+
+                    <Border Padding="0"
+                            BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="16" />
+                        </Border.StrokeShape>
+
+                        <VerticalStackLayout Spacing="0">
+                            <Grid HeightRequest="190">
+                                <Image Source="{Binding RecipeOfTheDay.ImageUrl}"
+                                       Aspect="AspectFill" />
+
+                                --><!-- כפתור לב בפינת הכרטיס --><!--
+                                <ImageButton Source="{Binding RecipeOfTheDay.IsFavorite, Converter={StaticResource BoolToHeartIconConverter}}"
+                                             CommandParameter="{Binding RecipeOfTheDay}"
+                                             BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}"
+                                             CornerRadius="22"
+                                             WidthRequest="44"
+                                             HeightRequest="44"
+                                             Padding="10"
+                                             HorizontalOptions="End"
+                                             VerticalOptions="Start"
+                                             Margin="12" />
+                            </Grid>
+
+                            <VerticalStackLayout Padding="14,12" Spacing="6">
+                                <Label Text="{Binding RecipeOfTheDay.Name}"
+                                       FontSize="18"
+                                       FontAttributes="Bold"
+                                       LineBreakMode="TailTruncation" />
+
+                                <HorizontalStackLayout Spacing="14">
+                                    <Label Text="{Binding RecipeOfTheDay.PrepTime, StringFormat='⏱ {0}'}"
+                                           FontSize="13"
+                                           TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray200}}" />
+                                    <Label Text="{Binding RecipeOfTheDay.Rating, StringFormat='⭐ {0:F1}'}"
+                                           FontSize="13"
+                                           FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray200}}" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>-->
+
+                <!-- אזור 2: רשימה אופקית - פופולרי -->
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="פופולרי" FontSize="20" FontAttributes="Bold" />
+
+                    <CollectionView ItemsSource="{Binding PopularRecipes}"
+                                    HeightRequest="215"
+                                    SelectionMode="None">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Horizontal" ItemSpacing="12" />
+                        </CollectionView.ItemsLayout>
+
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border WidthRequest="175"
+                                        Padding="0"
+                                        BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="14" />
+                                    </Border.StrokeShape>
+
+                                    <VerticalStackLayout Spacing="0">
+                                        <Grid HeightRequest="115">
+                                            <Image Source="{Binding ImageUrl}" Aspect="AspectFill" />
+
+                                            <ImageButton Source="{Binding IsFavorite, Source={RelativeSource AncestorType={x:Type ContentPage}}, Converter={StaticResource BoolToHeartIconConverter}}"
+                                                         CommandParameter="{Binding .}"
+                                                         BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}"
+                                                         CornerRadius="22"
+                                                         WidthRequest="44"
+                                                         HeightRequest="44"
+                                                         Padding="10"
+                                                         HorizontalOptions="End"
+                                                         VerticalOptions="Start"
+                                                         Margin="6" />
+                                        </Grid>
+
+                                        <VerticalStackLayout Padding="10,8" Spacing="4">
+                                            <Label Text="{Binding Name}"
+                                                   FontAttributes="Bold"
+                                                   LineBreakMode="TailTruncation" />
+
+                                            <HorizontalStackLayout Spacing="10">
+                                                <Label Text="{Binding PrepTime, StringFormat='⏱ {0}'}"
+                                                       FontSize="12"
+                                                       TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray200}}" />
+                                                <Label Text="{Binding Rating, StringFormat='⭐ {0:F1}'}"
+                                                       FontSize="12"
+                                                       TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray200}}" />
+                                            </HorizontalStackLayout>
+                                        </VerticalStackLayout>
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+
+                <!-- אזור 3: רשימה אופקית - נצפו לאחרונה -->
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="נצפו לאחרונה" FontSize="20" FontAttributes="Bold" />
+
+                    <CollectionView ItemsSource="{Binding RecentlyViewedRecipes}"
+                                    HeightRequest="215"
+                                    SelectionMode="None">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Horizontal" ItemSpacing="12" />
+                        </CollectionView.ItemsLayout>
+
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border WidthRequest="175"
+                                        Padding="0"
+                                        BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="14" />
+                                    </Border.StrokeShape>
+
+                                    <VerticalStackLayout Spacing="0">
+                                        <Grid HeightRequest="115">
+                                            <Image Source="{Binding ImageUrl}" Aspect="AspectFill" />
+
+                                            <ImageButton Source="{Binding IsFavorite}"
+                                                         CommandParameter="{Binding .}"
+                                                         BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}"
+                                                         CornerRadius="22"
+                                                         WidthRequest="44"
+                                                         HeightRequest="44"
+                                                         Padding="10"
+                                                         HorizontalOptions="End"
+                                                         VerticalOptions="Start"
+                                                         Margin="6" />
+                                        </Grid>
+
+                                        <VerticalStackLayout Padding="10,8" Spacing="4">
+                                            <Label Text="{Binding Name}"
+                                                   FontAttributes="Bold"
+                                                   LineBreakMode="TailTruncation" />
+
+                                            <HorizontalStackLayout Spacing="10">
+                                                <Label Text="{Binding PrepTime, StringFormat='⏱ {0}'}"
+                                                       FontSize="12"
+                                                       TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray200}}" />
+                                                <Label Text="{Binding Rating, StringFormat='⭐ {0:F1}'}"
+                                                       FontSize="12"
+                                                       TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray200}}" />
+                                            </HorizontalStackLayout>
+                                        </VerticalStackLayout>
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- תחתית המסך: סרגל ניווט קבוע (בית, חיפוש, הוספה, תכנון, פרופיל) עם הדגשה למסך הפעיל (בית) -->
+        <!--<Border Grid.Row="2"
+                Padding="8,6,8,10"
+                StrokeThickness="1"
+                BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource OffBlack}}">
+            <Border.StrokeShape>
+                <Rectangle />
+            </Border.StrokeShape>
+
+            <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="4">
+
+                --><!-- בית (פעיל ומודגש) --><!--
+                <VerticalStackLayout Grid.Column="0" Spacing="2" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Border Padding="12,4"
+                            StrokeThickness="0"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                            HorizontalOptions="Center">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="14" />
+                        </Border.StrokeShape>
+                        <Label Text="🏠" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <Label Text="בית"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}" />
+                </VerticalStackLayout>
+
+                --><!-- חיפוש --><!--
+                <VerticalStackLayout Grid.Column="1" Spacing="2" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label Text="🔍" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" Margin="0,4" />
+                    <Label Text="חיפוש"
+                           FontSize="11"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray200}}" />
+                </VerticalStackLayout>
+
+                --><!-- הוספה --><!--
+                <VerticalStackLayout Grid.Column="2" Spacing="2" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label Text="➕" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" Margin="0,4" />
+                    <Label Text="הוספה"
+                           FontSize="11"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray200}}" />
+                </VerticalStackLayout>
+
+                --><!-- תכנון --><!--
+                <VerticalStackLayout Grid.Column="3" Spacing="2" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label Text="📅" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" Margin="0,4" />
+                    <Label Text="תכנון"
+                           FontSize="11"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray200}}" />
+                </VerticalStackLayout>
+
+                --><!-- פרופיל --><!--
+                <VerticalStackLayout Grid.Column="4" Spacing="2" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label Text="👤" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" Margin="0,4" />
+                    <Label Text="פרופיל"
+                           FontSize="11"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray200}}" />
+                </VerticalStackLayout>
+
+            </Grid>
+        </Border>-->
+
+    </Grid>
+</ContentPage>

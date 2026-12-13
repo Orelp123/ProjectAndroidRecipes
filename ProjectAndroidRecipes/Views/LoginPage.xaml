@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ProjectAndroidRecipes.Views.LoginPage"
+             Title="LoginPage">
+
+
+    <Grid BackgroundColor="#FBF7F0">
+        <ScrollView>
+            <VerticalStackLayout Padding="24,40,24,32" Spacing="22">
+
+                <!-- חץ חזרה -->
+                <Button Style="{StaticResource BackButton}" />
+
+                <!-- כותרת -->
+                <VerticalStackLayout HorizontalOptions="Center" Spacing="10">
+                    <Border WidthRequest="80" HeightRequest="80"
+                            BackgroundColor="#FFFDF9"
+                            Stroke="{StaticResource Line}" StrokeThickness="2">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="40" />
+                        </Border.StrokeShape>
+                        <Label Text="🍲" FontSize="38"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <Label Text="התחברות" FontSize="28" FontAttributes="Bold"
+                           TextColor="{StaticResource TextDark}" HorizontalOptions="Center" />
+                    <Label Text="ברוכים השבים, נעים לראות אותך שוב"
+                           FontSize="14" TextColor="{StaticResource TextMuted}"
+                           HorizontalOptions="Center" />
+                </VerticalStackLayout>
+
+                <!-- שם משתמש -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="שם משתמש" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource FieldBorder}">
+                        <Entry Placeholder="הקלד שם משתמש או אימייל"
+                               Style="{StaticResource FieldEntry}" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- סיסמה -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="סיסמה" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource FieldBorder}">
+                        <Entry Placeholder="הקלד סיסמה" IsPassword="True"
+                               Style="{StaticResource FieldEntry}">
+                            <Entry.Triggers>
+                                <DataTrigger TargetType="Entry"
+                                             Binding="{Binding Source={x:Reference ShowPassword}, Path=IsChecked}"
+                                             Value="True">
+                                    <Setter Property="IsPassword" Value="False" />
+                                </DataTrigger>
+                            </Entry.Triggers>
+                        </Entry>
+                    </Border>
+
+                    <!-- הצג סיסמה (Binding) -->
+                    <HorizontalStackLayout Spacing="4">
+                        <CheckBox x:Name="ShowPassword" Color="{StaticResource Primary}" />
+                        <Label Text="הצג סיסמה" TextColor="{StaticResource TextDark}"
+                               FontSize="14" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
+                    <!-- הודעת שגיאה (מוסתרת עד שתחבר לוגיקה) -->
+                    <Label Text="שם המשתמש או הסיסמה שגויים"
+                           TextColor="{StaticResource ErrorColor}" FontSize="13"
+                           IsVisible="False" />
+                </VerticalStackLayout>
+
+                <!-- קישור שכחת סיסמה -->
+                <Button Text="שכחת סיסמה?" Style="{StaticResource LinkButton}"
+                        HorizontalOptions="Start" />
+
+                <!-- שמור / נקה (לפי השרטוט) -->
+                <Grid ColumnDefinitions="2*,*" ColumnSpacing="12">
+                    <Button Grid.Column="0" Text="שמור" Style="{StaticResource PrimaryButton}" />
+                    <Button Grid.Column="1" Text="נקה" Style="{StaticResource SecondaryButton}"
+                            HeightRequest="56" />
+                </Grid>
+
+                <!-- אין לך משתמש -->
+                <HorizontalStackLayout HorizontalOptions="Center" Spacing="4">
+                    <Label Text="אין לך משתמש?" TextColor="{StaticResource TextMuted}"
+                           FontSize="15" VerticalOptions="Center" />
+                    <Button Text="לחץ כאן להרשמה" Style="{StaticResource LinkButton}"
+                            FontAttributes="Bold" />
+                </HorizontalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>
