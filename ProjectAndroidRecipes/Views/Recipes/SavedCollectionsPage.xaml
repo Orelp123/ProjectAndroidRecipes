@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ProjectAndroidRecipes.Views.SavedCollectionsPage"
+    Title="שמורים ואוספים"
+    FlowDirection="RightToLeft">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,28" Spacing="18" BackgroundColor="#FBF7F0">
+            <Label
+                Text="שמורים ואוספים"
+                FontSize="28"
+                FontAttributes="Bold"
+                TextColor="{StaticResource TextDark}" />
+            <Label
+                Text="המתכונים ששמרת, מסודרים באוספים"
+                FontSize="15"
+                TextColor="{StaticResource TextMuted}" />
+            <Button Text="יצירת אוסף חדש" Style="{StaticResource PrimaryButton}" />
+            <Label Text="האוספים שלי" FontSize="20" FontAttributes="Bold" />
+            <Border Style="{StaticResource FieldBorder}" Padding="16">
+                <VerticalStackLayout>
+                    <Label Text="ארוחות שבת" FontAttributes="Bold" />
+                    <Label Text="12 מתכונים" />
+                </VerticalStackLayout>
+            </Border>
+            <Label Text="מתכונים שמורים" FontSize="20" FontAttributes="Bold" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

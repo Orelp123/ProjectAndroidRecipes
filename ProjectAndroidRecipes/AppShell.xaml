@@ -1,23 +1,102 @@
 ﻿<?xml version="1.0" encoding="UTF-8" ?>
-<Shell x:Class="ProjectAndroidRecipes.AppShell" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:views="clr-namespace:ProjectAndroidRecipes.Views" Title="מתכונים" FlowDirection="RightToLeft" Shell.NavBarIsVisible="True" Shell.BackgroundColor="{StaticResource OffWhite}" Shell.ForegroundColor="{StaticResource TextDark}" Shell.TitleColor="{StaticResource TextDark}" Shell.FlyoutBackgroundColor="{StaticResource OffWhite}" Shell.TabBarBackgroundColor="{StaticResource Surface}" Shell.TabBarForegroundColor="{StaticResource Primary}" Shell.TabBarTitleColor="{StaticResource Primary}" Shell.TabBarUnselectedColor="{StaticResource TextMuted}">
-    <Shell.FlyoutHeader><Border Padding="20,24" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Line}"><VerticalStackLayout Spacing="4"><Label Text="🍲 מתכונים" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource TextDark}"/><Label Text="בחרו מסך לבדיקה" FontSize="13" TextColor="{StaticResource TextMuted}"/></VerticalStackLayout></Border></Shell.FlyoutHeader>
-    <FlyoutItem Title="דף פתיחה" Route="WelcomePage"><ShellContent ContentTemplate="{DataTemplate views:WelcomePage}"/></FlyoutItem>
-    <FlyoutItem Title="התחברות" Route="LoginPage"><ShellContent ContentTemplate="{DataTemplate views:LoginPage}"/></FlyoutItem>
-    <FlyoutItem Title="הרשמה" Route="RegisterPage"><ShellContent ContentTemplate="{DataTemplate views:RegisterPage}"/></FlyoutItem>
-    <FlyoutItem Title="שחזור סיסמה" Route="ForgotPasswordPage"><ShellContent ContentTemplate="{DataTemplate views:ForgotPasswordPage}"/></FlyoutItem>
-    <FlyoutItem Title="בית" Route="HomePage"><ShellContent ContentTemplate="{DataTemplate views:HomePage}"/></FlyoutItem>
-    <FlyoutItem Title="חיפוש וסינון" Route="FilterAndSearchPage"><ShellContent ContentTemplate="{DataTemplate views:FilterAndSearchPage}"/></FlyoutItem>
-    <FlyoutItem Title="הוספה ועריכת מתכון" Route="RecipeEditingPage"><ShellContent ContentTemplate="{DataTemplate views:RecipeEditingPage}"/></FlyoutItem>
-    <FlyoutItem Title="רשימת קניות" Route="ShopingListPage"><ShellContent ContentTemplate="{DataTemplate views:ShopingListPage}"/></FlyoutItem>
-    <FlyoutItem Title="פרופיל" Route="ProfilePage"><ShellContent ContentTemplate="{DataTemplate views:ProfilePage}"/></FlyoutItem>
-    <FlyoutItem Title="שמורים ואוספים" Route="SavedCollectionsPage"><ShellContent ContentTemplate="{DataTemplate views:SavedCollectionsPage}"/></FlyoutItem>
-    <FlyoutItem Title="מזווה" Route="PantryPage"><ShellContent ContentTemplate="{DataTemplate views:PantryPage}"/></FlyoutItem>
-    <FlyoutItem Title="הגדרות" Route="SettingsPage"><ShellContent ContentTemplate="{DataTemplate views:SettingsPage}"/></FlyoutItem>
-    <FlyoutItem Title="עזרה ואודות" Route="HelpAboutPage"><ShellContent ContentTemplate="{DataTemplate views:HelpAboutPage}"/></FlyoutItem>
-    <FlyoutItem Title="לוח בקרה למנהל" Route="AdminDashboardPage"><ShellContent ContentTemplate="{DataTemplate views:AdminDashboardPage}"/></FlyoutItem>
-    <FlyoutItem Title="ניהול משתמשים" Route="AdminUsersPage"><ShellContent ContentTemplate="{DataTemplate views:AdminUsersPage}"/></FlyoutItem>
-    <FlyoutItem Title="ניהול מתכונים" Route="AdminRecipesPage"><ShellContent ContentTemplate="{DataTemplate views:AdminRecipesPage}"/></FlyoutItem>
-    <FlyoutItem Title="דיווחים ופיקוח" Route="AdminReportsPage"><ShellContent ContentTemplate="{DataTemplate views:AdminReportsPage}"/></FlyoutItem>
-    <FlyoutItem Title="הגדרות מנהל" Route="AdminSettingsPage"><ShellContent ContentTemplate="{DataTemplate views:AdminSettingsPage}"/></FlyoutItem>
-</Shell>
+<Shell
+    x:Class="ProjectAndroidRecipes.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:ProjectAndroidRecipes.Views"
+    Title="מתכונים"
+    FlowDirection="RightToLeft"
+    Shell.NavBarIsVisible="True"
+    Shell.BackgroundColor="{StaticResource OffWhite}"
+    Shell.ForegroundColor="{StaticResource TextDark}"
+    Shell.TitleColor="{StaticResource TextDark}"
+    Shell.FlyoutBackgroundColor="{StaticResource OffWhite}"
+    Shell.TabBarBackgroundColor="{StaticResource Surface}"
+    Shell.TabBarForegroundColor="{StaticResource Primary}"
+    Shell.TabBarTitleColor="{StaticResource Primary}"
+    Shell.TabBarUnselectedColor="{StaticResource TextMuted}">
+    <Shell.FlyoutHeader>
+        <Border Padding="20,24" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Line}">
+            <VerticalStackLayout Spacing="4">
+                <Label
+                    Text="🍲 מתכונים"
+                    FontSize="22"
+                    FontAttributes="Bold"
+                    TextColor="{StaticResource TextDark}" />
+                <Label Text="בחרו מסך לבדיקה" FontSize="13" TextColor="{StaticResource TextMuted}" />
+            </VerticalStackLayout>
+        </Border>
+    </Shell.FlyoutHeader>
 
+    <FlyoutItem Title="דף פתיחה" Route="WelcomePage">
+        <ShellContent ContentTemplate="{DataTemplate views:WelcomePage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="התחברות" Route="LoginPage">
+        <ShellContent ContentTemplate="{DataTemplate views:LoginPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="הרשמה" Route="RegisterPage">
+        <ShellContent ContentTemplate="{DataTemplate views:RegisterPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="שחזור סיסמה" Route="ForgotPasswordPage">
+        <ShellContent ContentTemplate="{DataTemplate views:ForgotPasswordPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="בית" Route="HomePage">
+        <ShellContent ContentTemplate="{DataTemplate views:HomePage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="חיפוש וסינון" Route="FilterAndSearchPage">
+        <ShellContent ContentTemplate="{DataTemplate views:FilterAndSearchPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="הוספה ועריכת מתכון" Route="RecipeEditingPage">
+        <ShellContent ContentTemplate="{DataTemplate views:RecipeEditingPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="רשימת קניות" Route="ShopingListPage">
+        <ShellContent ContentTemplate="{DataTemplate views:ShopingListPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="פרופיל" Route="ProfilePage">
+        <ShellContent ContentTemplate="{DataTemplate views:ProfilePage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="שמורים ואוספים" Route="SavedCollectionsPage">
+        <ShellContent ContentTemplate="{DataTemplate views:SavedCollectionsPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="מזווה" Route="PantryPage">
+        <ShellContent ContentTemplate="{DataTemplate views:PantryPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="הגדרות" Route="SettingsPage">
+        <ShellContent ContentTemplate="{DataTemplate views:SettingsPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="עזרה ואודות" Route="HelpAboutPage">
+        <ShellContent ContentTemplate="{DataTemplate views:HelpAboutPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="לוח בקרה למנהל" Route="AdminDashboardPage">
+        <ShellContent ContentTemplate="{DataTemplate views:AdminDashboardPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="ניהול משתמשים" Route="AdminUsersPage">
+        <ShellContent ContentTemplate="{DataTemplate views:AdminUsersPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="ניהול מתכונים" Route="AdminRecipesPage">
+        <ShellContent ContentTemplate="{DataTemplate views:AdminRecipesPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="דיווחים ופיקוח" Route="AdminReportsPage">
+        <ShellContent ContentTemplate="{DataTemplate views:AdminReportsPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="הגדרות מנהל" Route="AdminSettingsPage">
+        <ShellContent ContentTemplate="{DataTemplate views:AdminSettingsPage}" />
+    </FlyoutItem>
+</Shell>

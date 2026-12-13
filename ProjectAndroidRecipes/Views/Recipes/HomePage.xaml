@@ -1,0 +1,173 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ProjectAndroidRecipes.Views.HomePage"
+    Title="בית"
+    FlowDirection="RightToLeft"
+    BackgroundColor="{StaticResource OffWhite}">
+    <ScrollView>
+        <VerticalStackLayout Padding="20,18,20,28" Spacing="22">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <VerticalStackLayout Spacing="3">
+                    <Label
+                        Text="מתכונים"
+                        FontSize="27"
+                        FontAttributes="Bold"
+                        TextColor="{StaticResource TextDark}" />
+                    <Label Text="מה מתחשק לכם לבשל היום?" TextColor="{StaticResource TextMuted}" />
+                </VerticalStackLayout>
+
+                <Button
+                    Grid.Column="1"
+                    Text="☰"
+                    Style="{StaticResource SecondaryButton}"
+                    WidthRequest="52"
+                    HeightRequest="48" />
+            </Grid>
+            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                <HorizontalStackLayout Spacing="10">
+                    <Button Text="בוקר" Style="{StaticResource SecondaryButton}" />
+                    <Button Text="ארוחת ערב" Style="{StaticResource SecondaryButton}" />
+                    <Button Text="קינוחים" Style="{StaticResource SecondaryButton}" />
+                    <Button Text="צמחוני" Style="{StaticResource SecondaryButton}" />
+                </HorizontalStackLayout>
+            </ScrollView>
+            <VerticalStackLayout Spacing="10">
+                <Label
+                    Text="מתכון היום · מומלץ"
+                    FontSize="21"
+                    FontAttributes="Bold"
+                    TextColor="{StaticResource TextDark}" />
+                <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Line}" Padding="0">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="18" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="0">
+                        <Grid HeightRequest="150" BackgroundColor="{StaticResource ImagePlaceholder}">
+                            <Label
+                                Text="🍲"
+                                FontSize="64"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center" />
+                        </Grid>
+                        <VerticalStackLayout Padding="16" Spacing="10">
+                            <Label
+                                Text="מרק עדשים חם"
+                                FontSize="21"
+                                FontAttributes="Bold"
+                                TextColor="{StaticResource TextDark}" />
+                            <Label
+                                Text="⭐ 4.8   ·   ⏱ 35 דקות   ·   4 מנות   ·   קל"
+                                TextColor="{StaticResource Accent}" />
+                            <Label
+                                Text="מצרכים"
+                                FontSize="17"
+                                FontAttributes="Bold"
+                                TextColor="{StaticResource TextDark}" />
+                            <Label
+                                Text="עדשים, בצל, גזר, שום, שמן זית ותבלינים"
+                                TextColor="{StaticResource TextDark}" />
+                            <Label
+                                Text="אופן ההכנה"
+                                FontSize="17"
+                                FontAttributes="Bold"
+                                TextColor="{StaticResource TextDark}" />
+                            <Label
+                                Text="מטגנים בצל וגזר, מוסיפים שום ועדשים, מכסים במים ומבשלים כ־25 דקות עד לריכוך."
+                                TextColor="{StaticResource TextDark}"
+                                LineBreakMode="WordWrap" />
+                            <Button Text="שמירה למועדפים" Style="{StaticResource PrimaryButton}" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+            <VerticalStackLayout Spacing="10">
+                <Label
+                    Text="מתכונים פופולריים"
+                    FontSize="21"
+                    FontAttributes="Bold"
+                    TextColor="{StaticResource TextDark}" />
+                <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                    <HorizontalStackLayout Spacing="12">
+                        <Border
+                            WidthRequest="175"
+                            BackgroundColor="{StaticResource Surface}"
+                            Stroke="{StaticResource Line}"
+                            Padding="12">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="16" />
+                            </Border.StrokeShape>
+                            <VerticalStackLayout Spacing="7">
+                                <Label Text="🥗" FontSize="38" />
+                                <Label
+                                    Text="סלט ישראלי"
+                                    FontAttributes="Bold"
+                                    TextColor="{StaticResource TextDark}" />
+                                <Label Text="⏱ 10 דקות  ·  ⭐ 4.7" TextColor="{StaticResource Accent}" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Border
+                            WidthRequest="175"
+                            BackgroundColor="{StaticResource Surface}"
+                            Stroke="{StaticResource Line}"
+                            Padding="12">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="16" />
+                            </Border.StrokeShape>
+                            <VerticalStackLayout Spacing="7">
+                                <Label Text="🍝" FontSize="38" />
+                                <Label
+                                    Text="פסטה ברוטב עגבניות"
+                                    FontAttributes="Bold"
+                                    TextColor="{StaticResource TextDark}" />
+                                <Label Text="⏱ 25 דקות  ·  ⭐ 4.9" TextColor="{StaticResource Accent}" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Border
+                            WidthRequest="175"
+                            BackgroundColor="{StaticResource Surface}"
+                            Stroke="{StaticResource Line}"
+                            Padding="12">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="16" />
+                            </Border.StrokeShape>
+                            <VerticalStackLayout Spacing="7">
+                                <Label Text="🍰" FontSize="38" />
+                                <Label
+                                    Text="עוגת שוקולד"
+                                    FontAttributes="Bold"
+                                    TextColor="{StaticResource TextDark}" />
+                                <Label Text="⏱ 50 דקות  ·  ⭐ 4.8" TextColor="{StaticResource Accent}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </HorizontalStackLayout>
+                </ScrollView>
+            </VerticalStackLayout>
+            <VerticalStackLayout Spacing="10">
+                <Label
+                    Text="נצפו לאחרונה"
+                    FontSize="21"
+                    FontAttributes="Bold"
+                    TextColor="{StaticResource TextDark}" />
+                <Border
+                    BackgroundColor="{StaticResource Surface}"
+                    Stroke="{StaticResource Line}"
+                    Padding="14">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Label Text="🥘" FontSize="32" />
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label
+                                Text="תבשיל ירקות"
+                                FontAttributes="Bold"
+                                TextColor="{StaticResource TextDark}" />
+                            <Label Text="⏱ 40 דקות  ·  ⭐ 4.6" TextColor="{StaticResource Accent}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

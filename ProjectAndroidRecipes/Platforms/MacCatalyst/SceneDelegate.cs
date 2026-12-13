@@ -1,9 +1,8 @@
 using Foundation;
 
-namespace ProjectAndroidRecipes
+namespace ProjectAndroidRecipes;
+
+[Register("SceneDelegate")]
+public class SceneDelegate : MauiUISceneDelegate
 {
-    [Register("SceneDelegate")]
-    public class SceneDelegate : MauiUISceneDelegate
-    {
-    }
 }

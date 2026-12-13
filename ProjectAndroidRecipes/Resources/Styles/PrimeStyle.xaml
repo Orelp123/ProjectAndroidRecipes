@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
-<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
     <Color x:Key="OffWhite">#FBF7F0</Color>
     <Color x:Key="Surface">#FFFDF9</Color>
     <Color x:Key="Primary">#B86B72</Color>
@@ -12,7 +13,6 @@
     <Color x:Key="Line">#EADFD0</Color>
     <Color x:Key="ErrorColor">#A8474E</Color>
     <Color x:Key="ImagePlaceholder">#F0E6DA</Color>
-
     <!-- ================= כפתורים ================= -->
     <Style x:Key="PrimaryButton" TargetType="Button">
         <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
@@ -22,9 +22,10 @@
         <Setter Property="CornerRadius" Value="16" />
         <Setter Property="HeightRequest" Value="56" />
         <Style.Triggers>
-            <DataTrigger TargetType="Button"
-                         Binding="{Binding Source={RelativeSource Self}, Path=IsEnabled}"
-                         Value="False">
+            <DataTrigger
+                TargetType="Button"
+                Binding="{Binding Source={RelativeSource Self}, Path=IsEnabled}"
+                Value="False">
                 <Setter Property="BackgroundColor" Value="{StaticResource PrimaryDisabled}" />
             </DataTrigger>
         </Style.Triggers>
@@ -38,7 +39,6 @@
         <Setter Property="CornerRadius" Value="14" />
         <Setter Property="HeightRequest" Value="56" />
     </Style>
-
     <!-- הגרסה השקופה מתוך WelcomePage -->
     <Style x:Key="OutlineButton" TargetType="Button">
         <Setter Property="BackgroundColor" Value="Transparent" />
@@ -85,7 +85,6 @@
         <Setter Property="VerticalOptions" Value="Start" />
         <Setter Property="Margin" Value="10" />
     </Style>
-
     <!-- ================= טקסטים וכותרות ================= -->
     <Style x:Key="FieldLabel" TargetType="Label">
         <Setter Property="FontSize" Value="14" />
@@ -116,7 +115,6 @@
         <Setter Property="FontAttributes" Value="Bold" />
         <Setter Property="TextColor" Value="{StaticResource Accent}" />
     </Style>
-
     <!-- ================= שדות קלט ומסגרות ================= -->
     <Style x:Key="FieldBorder" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
@@ -137,5 +135,4 @@
         <Setter Property="FontSize" Value="16" />
         <Setter Property="HeightRequest" Value="52" />
     </Style>
-
 </ResourceDictionary>

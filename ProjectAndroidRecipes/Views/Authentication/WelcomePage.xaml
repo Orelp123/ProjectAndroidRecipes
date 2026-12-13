@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ProjectAndroidRecipes.Views.WelcomePage"
+    Title="WelcomePage">
+    <Grid BackgroundColor="#FBF7F0">
+        <!-- ================= תוכן הדף ================= -->
+        <ScrollView>
+            <VerticalStackLayout Padding="24,48,24,32" Spacing="28">
+                <!-- לוגו -->
+                <VerticalStackLayout HorizontalOptions="Center" Spacing="10">
+                    <Border
+                        WidthRequest="96"
+                        HeightRequest="96"
+                        BackgroundColor="#FFFDF9"
+                        Stroke="{StaticResource Line}"
+                        StrokeThickness="2">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="48" />
+                        </Border.StrokeShape>
+                        <Label Text="🍲" FontSize="46" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+
+                    <Label
+                        Text="המתכונים שלי"
+                        FontSize="26"
+                        FontAttributes="Bold"
+                        TextColor="{StaticResource TextDark}"
+                        HorizontalOptions="Center" />
+                    <Label
+                        Text="בישול פשוט, טעים ומסודר"
+                        FontSize="14"
+                        TextColor="{StaticResource TextMuted}"
+                        HorizontalOptions="Center" />
+                </VerticalStackLayout>
+                <!-- הרשמה או התחברות -->
+                <Button Text="הרשמה או התחברות" Style="{StaticResource PrimaryButton}" />
+
+                <!-- המלצות למתכונים -->
+                <VerticalStackLayout Spacing="14">
+                    <Label
+                        Text="המלצות למתכונים"
+                        FontSize="22"
+                        FontAttributes="Bold"
+                        TextColor="{StaticResource TextDark}" />
+
+                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                        <HorizontalStackLayout Spacing="14">
+                            <!-- כרטיס 1 -->
+                            <Border
+                                WidthRequest="170"
+                                BackgroundColor="#FFFDF9"
+                                Stroke="{StaticResource Line}"
+                                StrokeThickness="1.5">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="20" />
+                                </Border.StrokeShape>
+                                <Grid RowDefinitions="130,*">
+                                    <Grid BackgroundColor="#F0E6DA">
+                                        <Image Source="recipe1.png" Aspect="AspectFill" />
+                                        <Button Style="{StaticResource PlusButton}" />
+                                    </Grid>
+                                    <VerticalStackLayout Grid.Row="1" Padding="14,10" Spacing="4">
+                                        <Label Text="פסטה ברוטב עגבניות" Style="{StaticResource CardTitle}" />
+                                        <Label Text="25 דקות" Style="{StaticResource CardTime}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                            <!-- כרטיס 2 -->
+                            <Border
+                                WidthRequest="170"
+                                BackgroundColor="#FFFDF9"
+                                Stroke="{StaticResource Line}"
+                                StrokeThickness="1.5">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="20" />
+                                </Border.StrokeShape>
+                                <Grid RowDefinitions="130,*">
+                                    <Grid BackgroundColor="#F0E6DA">
+                                        <Image Source="recipe2.png" Aspect="AspectFill" />
+                                        <Button Style="{StaticResource PlusButton}" />
+                                    </Grid>
+                                    <VerticalStackLayout Grid.Row="1" Padding="14,10" Spacing="4">
+                                        <Label Text="שקשוקה קלאסית" Style="{StaticResource CardTitle}" />
+                                        <Label Text="20 דקות" Style="{StaticResource CardTime}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                            <!-- כרטיס 3 -->
+                            <Border
+                                WidthRequest="170"
+                                BackgroundColor="#FFFDF9"
+                                Stroke="{StaticResource Line}"
+                                StrokeThickness="1.5">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="20" />
+                                </Border.StrokeShape>
+                                <Grid RowDefinitions="130,*">
+                                    <Grid BackgroundColor="#F0E6DA">
+                                        <Image Source="recipe3.png" Aspect="AspectFill" />
+                                        <Button Style="{StaticResource PlusButton}" />
+                                    </Grid>
+                                    <VerticalStackLayout Grid.Row="1" Padding="14,10" Spacing="4">
+                                        <Label Text="עוגת שוקולד" Style="{StaticResource CardTitle}" />
+                                        <Label Text="50 דקות" Style="{StaticResource CardTime}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                            <!-- כרטיס 4 -->
+                            <Border
+                                WidthRequest="170"
+                                BackgroundColor="#FFFDF9"
+                                Stroke="{StaticResource Line}"
+                                StrokeThickness="1.5">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="20" />
+                                </Border.StrokeShape>
+                                <Grid RowDefinitions="130,*">
+                                    <Grid BackgroundColor="#F0E6DA">
+                                        <Image Source="recipe4.png" Aspect="AspectFill" />
+                                        <Button Style="{StaticResource PlusButton}" />
+                                    </Grid>
+                                    <VerticalStackLayout Grid.Row="1" Padding="14,10" Spacing="4">
+                                        <Label Text="סלט יווני" Style="{StaticResource CardTitle}" />
+                                        <Label Text="10 דקות" Style="{StaticResource CardTime}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </HorizontalStackLayout>
+                    </ScrollView>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+        <!-- ================= חלון קופץ לאורח (מוסתר כברירת מחדל) ================= -->
+        <Grid x:Name="LoginPrompt" IsVisible="False" BackgroundColor="#CCEFE4D6">
+            <Border
+                BackgroundColor="#FFFDF9"
+                Stroke="{StaticResource Line}"
+                StrokeThickness="1.5"
+                Padding="24"
+                Margin="32,0"
+                VerticalOptions="Center">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="24" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="16">
+                    <Label Text="🔒" FontSize="34" HorizontalOptions="Center" />
+                    <Label
+                        Text="התחבר כדי לראות עוד או להוסיף לרשימה"
+                        FontSize="18"
+                        FontAttributes="Bold"
+                        TextColor="{StaticResource TextDark}"
+                        HorizontalTextAlignment="Center" />
+                    <Button Text="התחברות" Style="{StaticResource PrimaryButton}" />
+                    <Button Text="ביטול" Style="{StaticResource SecondaryButton}" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>
