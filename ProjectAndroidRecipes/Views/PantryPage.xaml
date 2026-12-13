@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ProjectAndroidRecipes.Views.PantryPage"
+             Title="המזווה שלי"
+             FlowDirection="RightToLeft">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,28" Spacing="18" BackgroundColor="#FBF7F0">
+            <Label Text="המזווה שלי" FontSize="28" FontAttributes="Bold" TextColor="{StaticResource TextDark}" />
+            <Label Text="הוסיפו מצרכים כדי למצוא מה אפשר לבשל" FontSize="15" TextColor="{StaticResource TextMuted}" />
+                <Label Text="מה יש לכם בבית?" FontSize="18" FontAttributes="Bold"/>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10"><Entry Placeholder="שם המצרך"/><Button Grid.Column="1" Text="הוסף" Style="{StaticResource PrimaryButton}"/></Grid>
+                <Label Text="המצרכים שלי" FontSize="20" FontAttributes="Bold"/>
+                <FlexLayout Direction="Row" Wrap="Wrap"><Button Text="עגבניות  ×" Style="{StaticResource SecondaryButton}"/><Button Text="ביצים  ×" Style="{StaticResource SecondaryButton}"/><Button Text="אורז  ×" Style="{StaticResource SecondaryButton}"/></FlexLayout>
+                <Button Text="הצג מתכונים מתאימים" Style="{StaticResource PrimaryButton}"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ProjectAndroidRecipes.Views.AdminSettingsPage"
+             Title="הגדרות מנהל"
+             FlowDirection="RightToLeft">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,28" Spacing="18" BackgroundColor="#FBF7F0">
+            <Label Text="הגדרות מנהל" FontSize="28" FontAttributes="Bold" TextColor="{StaticResource TextDark}" />
+            <Label Text="ניהול הגדרות כלליות" FontSize="15" TextColor="{StaticResource TextMuted}" />
+                <Label Text="קטגוריות ותגיות" FontSize="18" FontAttributes="Bold"/>
+                <Border Style="{StaticResource FieldBorder}" Padding="14"><Grid ColumnDefinitions="*,Auto"><Label Text="בוקר · טבעוני · קינוחים" VerticalOptions="Center"/><Button Grid.Column="1" Text="עריכה" Style="{StaticResource SecondaryButton}"/></Grid></Border>
+                <Label Text="הודעה לכל המשתמשים" FontSize="18" FontAttributes="Bold"/>
+                <Entry Placeholder="כותרת ההודעה"/>
+                <Editor Placeholder="תוכן ההודעה" AutoSize="TextChanges" HeightRequest="100"/>
+                <Button Text="שליחת הודעה" Style="{StaticResource PrimaryButton}"/>
+                <HorizontalStackLayout><Label Text="מצב תחזוקה" VerticalOptions="Center"/><Switch HorizontalOptions="EndAndExpand"/></HorizontalStackLayout>
+                <Label Text="מתגי תכונות" FontSize="18" FontAttributes="Bold"/>
+                <HorizontalStackLayout><Label Text="אפשר תגובות" VerticalOptions="Center"/><Switch HorizontalOptions="EndAndExpand"/></HorizontalStackLayout>
+                <Label Text="יומן פעילות מנהלים" FontSize="18" FontAttributes="Bold"/>
+                <Label Text="אין פעולות אחרונות להצגה"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
