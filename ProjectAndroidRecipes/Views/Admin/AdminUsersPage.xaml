@@ -3,42 +3,57 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="ProjectAndroidRecipes.Views.AdminUsersPage"
-    Title="ניהול משתמשים"
+    Title=""
     FlowDirection="RightToLeft">
     <ScrollView>
-        <VerticalStackLayout Padding="24,28" Spacing="18" BackgroundColor="#FBF7F0">
-            <Label
-                Text="ניהול משתמשים"
-                FontSize="28"
-                FontAttributes="Bold"
-                TextColor="{StaticResource TextDark}" />
-            <Label Text="חיפוש וניהול חשבונות" FontSize="15" TextColor="{StaticResource TextMuted}" />
-            <Entry Placeholder="חיפוש לפי שם או אימייל" />
-            <Picker Title="סינון לפי סטטוס">
-                <Picker.Items>
-                    <x:String>כל המשתמשים</x:String>
-                    <x:String>פעילים</x:String>
-                    <x:String>ממתינים</x:String>
-                    <x:String>חסומים</x:String>
-                </Picker.Items>
-            </Picker>
-            <Border Style="{StaticResource FieldBorder}" Padding="14">
-                <Grid ColumnDefinitions="*,Auto">
-                    <VerticalStackLayout>
-                        <Label Text="דנה לוי" FontAttributes="Bold" />
-                        <Label Text="dana@example.com" />
-                    </VerticalStackLayout>
-                    <Button Grid.Column="1" Text="פרטים" Style="{StaticResource SecondaryButton}" />
+        <VerticalStackLayout Padding="20,4,20,40" Spacing="16">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="ניהול משתמשים" Style="{StaticResource LargeTitle}" />
+                <Label Text="חיפוש וניהול חשבונות" Style="{StaticResource PageSubtitle}" />
+            </VerticalStackLayout>
+            <Border Style="{StaticResource SearchBorder}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <Image Source="ic_search_gray.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                    <Entry Grid.Column="1" Placeholder="חיפוש לפי שם או אימייל" Style="{StaticResource FieldEntry}" />
                 </Grid>
             </Border>
-            <Border Style="{StaticResource FieldBorder}" Padding="14">
-                <Grid ColumnDefinitions="*,Auto">
-                    <VerticalStackLayout>
-                        <Label Text="יובל כהן" FontAttributes="Bold" />
-                        <Label Text="yuval@example.com" />
-                    </VerticalStackLayout>
-                    <Button Grid.Column="1" Text="פרטים" Style="{StaticResource SecondaryButton}" />
+            <Border Style="{StaticResource FieldBorder}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Picker Title="סינון לפי סטטוס">
+                        <Picker.Items>
+                            <x:String>כל המשתמשים</x:String>
+                            <x:String>פעילים</x:String>
+                            <x:String>ממתינים</x:String>
+                            <x:String>חסומים</x:String>
+                        </Picker.Items>
+                    </Picker>
+                    <Image Grid.Column="1" Source="ic_updown.png" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" InputTransparent="True" />
                 </Grid>
+            </Border>
+            <Border Style="{StaticResource GroupCard}">
+                <VerticalStackLayout>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,10">
+                        <Border StrokeThickness="0" StrokeShape="RoundRectangle 20" WidthRequest="40" HeightRequest="40" Padding="9" VerticalOptions="Center" BackgroundColor="{StaticResource TileGray}">
+                            <Image Source="ic_person_white.png" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                            <Label Text="דנה לוי" Style="{StaticResource RowHeadline}" />
+                            <Label Text="dana@example.com" Style="{StaticResource RowDetail}" LineBreakMode="TailTruncation" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="2" Text="פרטים" Style="{StaticResource SmallButton}" />
+                    </Grid>
+                    <BoxView Style="{StaticResource Separator}" Margin="68,0,0,0" />
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,10">
+                        <Border StrokeThickness="0" StrokeShape="RoundRectangle 20" WidthRequest="40" HeightRequest="40" Padding="9" VerticalOptions="Center" BackgroundColor="{StaticResource TileGray}">
+                            <Image Source="ic_person_white.png" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                            <Label Text="יובל כהן" Style="{StaticResource RowHeadline}" />
+                            <Label Text="yuval@example.com" Style="{StaticResource RowDetail}" LineBreakMode="TailTruncation" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="2" Text="פרטים" Style="{StaticResource SmallButton}" />
+                    </Grid>
+                </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>
     </ScrollView>

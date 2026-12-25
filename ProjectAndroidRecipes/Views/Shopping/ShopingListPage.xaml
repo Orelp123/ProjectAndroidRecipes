@@ -3,57 +3,31 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="ProjectAndroidRecipes.Views.ShopingListPage"
-    Title="ShopingListPage">
-    <Grid BackgroundColor="#FBF7F0" FlowDirection="RightToLeft" RowDefinitions="Auto,Auto,*">
+    Title=""
+    FlowDirection="RightToLeft">
+    <Grid RowDefinitions="Auto,Auto,*">
         <!-- למעלה: כותרת "רשימת קניות" + תפריט "נקה מסומנים" -->
-        <Grid
-            Grid.Row="0"
-            ColumnDefinitions="*,Auto"
-            ColumnSpacing="10"
-            Padding="20,18,20,12"
-            BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource OffBlack}}">
-            <Label
-                Grid.Column="0"
-                Text="רשימת קניות"
-                FontSize="22"
-                FontAttributes="Bold"
-                VerticalOptions="Center" />
-
-            <Button
-                Grid.Column="1"
-                Text="נקה מסומנים"
-                BackgroundColor="Transparent"
-                BorderWidth="1"
-                BorderColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray200}}"
-                TextColor="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}"
-                VerticalOptions="Center" />
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="20,4,20,12">
+            <Label Grid.Column="0" Text="רשימת קניות" Style="{StaticResource LargeTitle}" VerticalOptions="Center" />
+            <Button Grid.Column="1" Text="נקה מסומנים" Style="{StaticResource LinkButton}" FontSize="15" Padding="0" VerticalOptions="Center" />
         </Grid>
         <!-- שורת הוספה: שדה "הוסף פריט" + כפתור "+" -->
-        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="20,12,20,12">
-            <Border
-                Grid.Column="0"
-                Padding="12,2"
-                BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="12" />
-                </Border.StrokeShape>
-
+        <Border Grid.Row="1" Style="{StaticResource GroupCard}" StrokeShape="RoundRectangle 28" Margin="20,4,20,12" Padding="18,6,6,6">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                 <Entry
                     x:Name="NewItemEntry"
+                    Grid.Column="0"
                     Text="{Binding NewItemText}"
                     Placeholder="הוסף פריט (למשל נייר טואלט)"
-                    BackgroundColor="Transparent" />
-            </Border>
-
-            <Button
-                Grid.Column="1"
-                Text="+"
-                WidthRequest="48"
-                HeightRequest="48"
-                Padding="0"
-                FontSize="20"
-                FontAttributes="Bold" />
-        </Grid>
+                    Style="{StaticResource FieldEntry}" />
+                <Button
+                    Grid.Column="1"
+                    ImageSource="ic_plus_white.png"
+                    Style="{StaticResource CircleButton}"
+                    BackgroundColor="{StaticResource Primary}"
+                    SemanticProperties.Description="הוסף פריט" />
+            </Grid>
+        </Border>
         <!-- הרשימה מחולקת לפי מחלקות + מצב ריק -->
         <CollectionView
             Grid.Row="2"
@@ -62,64 +36,35 @@
             SelectionMode="None"
             Margin="20,4,20,24">
             <CollectionView.EmptyView>
-                <VerticalStackLayout
-                    HorizontalOptions="Center"
-                    VerticalOptions="Center"
-                    Spacing="12"
-                    Padding="24">
-                    <Label
-                        Text="הרשימה שלך ריקה"
-                        FontSize="18"
-                        FontAttributes="Bold"
-                        HorizontalOptions="Center" />
+                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="8" Padding="24">
+                    <Image Source="ic_cart.png" WidthRequest="56" HeightRequest="56" HorizontalOptions="Center" Margin="0,0,0,8" />
+                    <Label Text="הרשימה שלך ריקה" Style="{StaticResource SectionTitle}" HorizontalOptions="Center" />
                     <Label
                         Text="אפשר להוסיף פריטים ידנית או לבחור מתכון ולהוסיף ממנו"
-                        FontSize="14"
-                        TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray200}}"
+                        Style="{StaticResource PageSubtitle}"
                         HorizontalTextAlignment="Center"
                         HorizontalOptions="Center" />
-                    <Button Text="הוסף מתכון" Margin="0,4,0,0" />
+                    <Button Text="הוסף מתכון" Style="{StaticResource SecondaryButton}" HorizontalOptions="Center" Margin="0,12,0,0" />
                 </VerticalStackLayout>
             </CollectionView.EmptyView>
             <CollectionView.GroupHeaderTemplate>
                 <DataTemplate>
-                    <Label
-                        Text="{Binding DepartmentName}"
-                        FontSize="16"
-                        FontAttributes="Bold"
-                        Padding="4,12,4,6"
-                        TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray200}}" />
+                    <Label Text="{Binding DepartmentName}" Style="{StaticResource GroupHeader}" Padding="0,16,0,8" />
                 </DataTemplate>
             </CollectionView.GroupHeaderTemplate>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <SwipeView Margin="0,0,0,8">
+                    <SwipeView Margin="0,0,0,8" BackgroundColor="Transparent">
                         <SwipeView.RightItems>
                             <SwipeItems Mode="Execute">
-                                <SwipeItem
-                                    Text="מחק"
-                                    BackgroundColor="#E53935"
-                                    CommandParameter="{Binding .}" />
+                                <SwipeItem Text="מחק" BackgroundColor="{StaticResource DestructiveFill}" CommandParameter="{Binding .}" />
                             </SwipeItems>
                         </SwipeView.RightItems>
-
-                        <Border
-                            Padding="12,8"
-                            BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}">
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="12" />
-                            </Border.StrokeShape>
-                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" VerticalOptions="Center">
+                        <Border Style="{StaticResource GroupCard}" Padding="8,4,16,4">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" VerticalOptions="Center">
                                 <CheckBox Grid.Column="0" IsChecked="{Binding IsChecked}" />
-
-                                <Label Grid.Column="1" Text="{Binding Name}" VerticalOptions="Center" />
-
-                                <Label
-                                    Grid.Column="2"
-                                    Text="{Binding QuantityDisplay}"
-                                    FontAttributes="Bold"
-                                    VerticalOptions="Center"
-                                    TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray200}}" />
+                                <Label Grid.Column="1" Text="{Binding Name}" Style="{StaticResource RowTitle}" />
+                                <Label Grid.Column="2" Text="{Binding QuantityDisplay}" Style="{StaticResource RowDetail}" VerticalOptions="Center" />
                             </Grid>
                         </Border>
                     </SwipeView>

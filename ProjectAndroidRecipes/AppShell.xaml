@@ -7,96 +7,114 @@
     Title="מתכונים"
     FlowDirection="RightToLeft"
     Shell.NavBarIsVisible="True"
-    Shell.BackgroundColor="{StaticResource OffWhite}"
-    Shell.ForegroundColor="{StaticResource TextDark}"
-    Shell.TitleColor="{StaticResource TextDark}"
-    Shell.FlyoutBackgroundColor="{StaticResource OffWhite}"
-    Shell.TabBarBackgroundColor="{StaticResource Surface}"
-    Shell.TabBarForegroundColor="{StaticResource Primary}"
-    Shell.TabBarTitleColor="{StaticResource Primary}"
-    Shell.TabBarUnselectedColor="{StaticResource TextMuted}">
+    Shell.NavBarHasShadow="False"
+    Shell.BackgroundColor="{AppThemeBinding Light={StaticResource GroupedLight}, Dark={StaticResource GroupedDark}}"
+    Shell.ForegroundColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}"
+    Shell.TitleColor="{AppThemeBinding Light={StaticResource LabelLight}, Dark={StaticResource LabelDark}}"
+    Shell.TabBarBackgroundColor="{AppThemeBinding Light={StaticResource CellLight}, Dark={StaticResource CellDark}}"
+    Shell.TabBarForegroundColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}"
+    Shell.TabBarTitleColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}"
+    Shell.TabBarUnselectedColor="{AppThemeBinding Light={StaticResource Label2Light}, Dark={StaticResource Label2Dark}}"
+    FlyoutBackgroundColor="{AppThemeBinding Light={StaticResource GroupedLight}, Dark={StaticResource CellDark}}">
     <Shell.FlyoutHeader>
-        <Border Padding="20,24" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Line}">
-            <VerticalStackLayout Spacing="4">
-                <Label
-                    Text="🍲 מתכונים"
-                    FontSize="22"
-                    FontAttributes="Bold"
-                    TextColor="{StaticResource TextDark}" />
-                <Label Text="בחרו מסך לבדיקה" FontSize="13" TextColor="{StaticResource TextMuted}" />
-            </VerticalStackLayout>
-        </Border>
+        <VerticalStackLayout Padding="24,24,24,12" Spacing="2" FlowDirection="RightToLeft">
+            <Label Text="מתכונים" Style="{StaticResource LargeTitle}" />
+            <Label Text="בחרו מסך לבדיקה" Style="{StaticResource RowDetail}" />
+        </VerticalStackLayout>
     </Shell.FlyoutHeader>
 
-    <FlyoutItem Title="דף פתיחה" Route="WelcomePage">
+    <Shell.ItemTemplate>
+        <DataTemplate x:DataType="BaseShellItem">
+            <Border Margin="12,1" Padding="12,0" StrokeThickness="0" StrokeShape="RoundRectangle 16" BackgroundColor="Transparent">
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroupList>
+                        <VisualStateGroup x:Name="CommonStates">
+                            <VisualState x:Name="Normal" />
+                            <VisualState x:Name="Selected">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentTintLight}, Dark={StaticResource AccentTintDark}}" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateGroupList>
+                </VisualStateManager.VisualStateGroups>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" MinimumHeightRequest="48" FlowDirection="RightToLeft">
+                        <Image Source="{Binding FlyoutIcon}" WidthRequest="24" HeightRequest="24" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding Title}" Style="{StaticResource RowTitle}" />
+                    </Grid>
+            </Border>
+        </DataTemplate>
+    </Shell.ItemTemplate>
+
+    <FlyoutItem Title="דף פתיחה" Route="WelcomePage" Icon="ic_star.png">
         <ShellContent ContentTemplate="{DataTemplate views:WelcomePage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="התחברות" Route="LoginPage">
+    <FlyoutItem Title="התחברות" Route="LoginPage" Icon="ic_lock.png">
         <ShellContent ContentTemplate="{DataTemplate views:LoginPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="הרשמה" Route="RegisterPage">
+    <FlyoutItem Title="הרשמה" Route="RegisterPage" Icon="ic_person_add.png">
         <ShellContent ContentTemplate="{DataTemplate views:RegisterPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="שחזור סיסמה" Route="ForgotPasswordPage">
+    <FlyoutItem Title="שחזור סיסמה" Route="ForgotPasswordPage" Icon="ic_key.png">
         <ShellContent ContentTemplate="{DataTemplate views:ForgotPasswordPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="בית" Route="HomePage">
+    <FlyoutItem Title="בית" Route="HomePage" Icon="ic_house.png">
         <ShellContent ContentTemplate="{DataTemplate views:HomePage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="חיפוש וסינון" Route="FilterAndSearchPage">
+    <FlyoutItem Title="חיפוש וסינון" Route="FilterAndSearchPage" Icon="ic_search.png">
         <ShellContent ContentTemplate="{DataTemplate views:FilterAndSearchPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="הוספה ועריכת מתכון" Route="RecipeEditingPage">
+    <FlyoutItem Title="הוספה ועריכת מתכון" Route="RecipeEditingPage" Icon="ic_edit.png">
         <ShellContent ContentTemplate="{DataTemplate views:RecipeEditingPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="רשימת קניות" Route="ShopingListPage">
+    <FlyoutItem Title="רשימת קניות" Route="ShopingListPage" Icon="ic_cart.png">
         <ShellContent ContentTemplate="{DataTemplate views:ShopingListPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="פרופיל" Route="ProfilePage">
+    <FlyoutItem Title="פרופיל" Route="ProfilePage" Icon="ic_person.png">
         <ShellContent ContentTemplate="{DataTemplate views:ProfilePage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="שמורים ואוספים" Route="SavedCollectionsPage">
+    <FlyoutItem Title="שמורים ואוספים" Route="SavedCollectionsPage" Icon="ic_bookmark.png">
         <ShellContent ContentTemplate="{DataTemplate views:SavedCollectionsPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="מזווה" Route="PantryPage">
+    <FlyoutItem Title="מזווה" Route="PantryPage" Icon="ic_pantry.png">
         <ShellContent ContentTemplate="{DataTemplate views:PantryPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="הגדרות" Route="SettingsPage">
+    <FlyoutItem Title="הגדרות" Route="SettingsPage" Icon="ic_settings.png">
         <ShellContent ContentTemplate="{DataTemplate views:SettingsPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="עזרה ואודות" Route="HelpAboutPage">
+    <FlyoutItem Title="עזרה ואודות" Route="HelpAboutPage" Icon="ic_help.png">
         <ShellContent ContentTemplate="{DataTemplate views:HelpAboutPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="לוח בקרה למנהל" Route="AdminDashboardPage">
+    <FlyoutItem Title="לוח בקרה למנהל" Route="AdminDashboardPage" Icon="ic_chart.png">
         <ShellContent ContentTemplate="{DataTemplate views:AdminDashboardPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="ניהול משתמשים" Route="AdminUsersPage">
+    <FlyoutItem Title="ניהול משתמשים" Route="AdminUsersPage" Icon="ic_people.png">
         <ShellContent ContentTemplate="{DataTemplate views:AdminUsersPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="ניהול מתכונים" Route="AdminRecipesPage">
+    <FlyoutItem Title="ניהול מתכונים" Route="AdminRecipesPage" Icon="ic_book.png">
         <ShellContent ContentTemplate="{DataTemplate views:AdminRecipesPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="דיווחים ופיקוח" Route="AdminReportsPage">
+    <FlyoutItem Title="דיווחים ופיקוח" Route="AdminReportsPage" Icon="ic_flag.png">
         <ShellContent ContentTemplate="{DataTemplate views:AdminReportsPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="הגדרות מנהל" Route="AdminSettingsPage">
+    <FlyoutItem Title="הגדרות מנהל" Route="AdminSettingsPage" Icon="ic_shield.png">
         <ShellContent ContentTemplate="{DataTemplate views:AdminSettingsPage}" />
     </FlyoutItem>
 </Shell>

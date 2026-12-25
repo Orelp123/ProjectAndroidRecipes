@@ -1,29 +1,61 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="ProjectAndroidRecipes.Views.SettingsPage"
-    Title="הגדרות"
+    Title=""
     FlowDirection="RightToLeft">
     <ScrollView>
-        <VerticalStackLayout Padding="24,28" Spacing="18" BackgroundColor="#FBF7F0">
-            <Label Text="הגדרות" FontSize="28" FontAttributes="Bold" TextColor="{StaticResource TextDark}" />
-            <Label Text="ההעדפות והחשבון שלך" FontSize="15" TextColor="{StaticResource TextMuted}" />
-            <Label Text="חשבון" FontSize="18" FontAttributes="Bold" />
-            <Border Style="{StaticResource FieldBorder}" Padding="14">
-                <Label Text="פרטי חשבון     ›" />
-            </Border>
-            <Label Text="העדפות אוכל" FontSize="18" FontAttributes="Bold" />
-            <Border Style="{StaticResource FieldBorder}" Padding="14">
-                <Label Text="תזונה ואלרגיות     ›" />
-            </Border>
-            <Border Style="{StaticResource FieldBorder}" Padding="14">
-                <Label Text="התראות     ›" />
-            </Border>
-            <Border Style="{StaticResource FieldBorder}" Padding="14">
-                <Label Text="שפה ונגישות     ›" />
-            </Border>
-            <Button Text="התנתקות" Style="{StaticResource SecondaryButton}" Clicked="OnSignOutClicked" />
+        <VerticalStackLayout Padding="20,4,20,40" Spacing="24">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="הגדרות" Style="{StaticResource LargeTitle}" />
+                <Label Text="ההעדפות והחשבון שלך" Style="{StaticResource PageSubtitle}" />
+            </VerticalStackLayout>
+            <VerticalStackLayout Spacing="8">
+                <Label Text="חשבון" Style="{StaticResource GroupHeader}" />
+                <Border Style="{StaticResource GroupCard}">
+                    <VerticalStackLayout>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,10" MinimumHeightRequest="54">
+                            <Border Style="{StaticResource IconTile}" BackgroundColor="{StaticResource TileGray}">
+                                <Image Source="ic_person_white.png" />
+                            </Border>
+                            <Label Grid.Column="1" Text="פרטי חשבון" Style="{StaticResource RowTitle}" />
+                            <Image Grid.Column="2" Style="{StaticResource Chevron}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+            <VerticalStackLayout Spacing="8">
+                <Label Text="העדפות אוכל" Style="{StaticResource GroupHeader}" />
+                <Border Style="{StaticResource GroupCard}">
+                    <VerticalStackLayout>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,10" MinimumHeightRequest="54">
+                            <Border Style="{StaticResource IconTile}" BackgroundColor="{StaticResource TileGreen}">
+                                <Image Source="ic_leaf_white.png" />
+                            </Border>
+                            <Label Grid.Column="1" Text="תזונה ואלרגיות" Style="{StaticResource RowTitle}" />
+                            <Image Grid.Column="2" Style="{StaticResource Chevron}" />
+                        </Grid>
+                        <BoxView Style="{StaticResource Separator}" Margin="60,0,0,0" />
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,10" MinimumHeightRequest="54">
+                            <Border Style="{StaticResource IconTile}" BackgroundColor="{StaticResource TileRed}">
+                                <Image Source="ic_bell_white.png" />
+                            </Border>
+                            <Label Grid.Column="1" Text="התראות" Style="{StaticResource RowTitle}" />
+                            <Image Grid.Column="2" Style="{StaticResource Chevron}" />
+                        </Grid>
+                        <BoxView Style="{StaticResource Separator}" Margin="60,0,0,0" />
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,10" MinimumHeightRequest="54">
+                            <Border Style="{StaticResource IconTile}" BackgroundColor="{StaticResource TileBlue}">
+                                <Image Source="ic_globe_white.png" />
+                            </Border>
+                            <Label Grid.Column="1" Text="שפה ונגישות" Style="{StaticResource RowTitle}" />
+                            <Image Grid.Column="2" Style="{StaticResource Chevron}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+            <Button Text="התנתקות" Style="{StaticResource DestructiveRowButton}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

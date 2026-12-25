@@ -42,7 +42,7 @@ namespace ProjectAndroidRecipes.ViewModels
             {
                 UserName = Name,
                 Password = Password,
-                Email = this.Email
+               Email = this.Email
                 
 
             };

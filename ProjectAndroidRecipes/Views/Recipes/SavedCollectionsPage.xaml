@@ -1,30 +1,33 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="ProjectAndroidRecipes.Views.SavedCollectionsPage"
-    Title="שמורים ואוספים"
+    Title=""
     FlowDirection="RightToLeft">
     <ScrollView>
-        <VerticalStackLayout Padding="24,28" Spacing="18" BackgroundColor="#FBF7F0">
-            <Label
-                Text="שמורים ואוספים"
-                FontSize="28"
-                FontAttributes="Bold"
-                TextColor="{StaticResource TextDark}" />
-            <Label
-                Text="המתכונים ששמרת, מסודרים באוספים"
-                FontSize="15"
-                TextColor="{StaticResource TextMuted}" />
-            <Button Text="יצירת אוסף חדש" Style="{StaticResource PrimaryButton}" Clicked="OnCreateCollectionClicked" />
-            <Label Text="האוספים שלי" FontSize="20" FontAttributes="Bold" />
-            <Border Style="{StaticResource FieldBorder}" Padding="16">
-                <VerticalStackLayout>
-                    <Label Text="ארוחות שבת" FontAttributes="Bold" />
-                    <Label Text="12 מתכונים" />
-                </VerticalStackLayout>
-            </Border>
-            <Label Text="מתכונים שמורים" FontSize="20" FontAttributes="Bold" />
+        <VerticalStackLayout Padding="20,4,20,40" Spacing="24">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="שמורים ואוספים" Style="{StaticResource LargeTitle}" />
+                <Label Text="המתכונים ששמרת, מסודרים באוספים" Style="{StaticResource PageSubtitle}" />
+            </VerticalStackLayout>
+            <Button Text="יצירת אוסף חדש" Style="{StaticResource PrimaryButton}" />
+            <VerticalStackLayout Spacing="12">
+                <Label Text="האוספים שלי" Style="{StaticResource SectionTitle}" />
+                <Border Style="{StaticResource GroupCard}" Padding="12">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                        <Border Style="{StaticResource DishThumb}" Background="{StaticResource DishWarm}" Padding="14">
+                            <Image Source="ic_bookmark_white.png" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                            <Label Text="ארוחות שבת" Style="{StaticResource RowHeadline}" />
+                            <Label Text="12 מתכונים" Style="{StaticResource RowDetail}" />
+                        </VerticalStackLayout>
+                        <Image Grid.Column="2" Style="{StaticResource Chevron}" Margin="0,0,4,0" />
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+            <Label Text="מתכונים שמורים" Style="{StaticResource SectionTitle}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

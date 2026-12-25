@@ -1,13 +1,12 @@
-﻿namespace ProjectAndroidRecipes.Views;
+using ProjectAndroidRecipes.ViewModels;
+
+namespace ProjectAndroidRecipes.Views;
 
 public partial class SavedCollectionsPage : ContentPage
 {
-    public SavedCollectionsPage() => InitializeComponent();
-
-    private async void OnCreateCollectionClicked(object sender, EventArgs e)
+    public SavedCollectionsPage(SavedCollectionsVm vm)
     {
-        var name = await DisplayPromptAsync("אוסף חדש", "הקלידו שם לאוסף:", "יצירה", "ביטול", "שם האוסף");
-        if (!string.IsNullOrWhiteSpace(name))
-            await DisplayAlert("האוסף נשמר", $"האוסף '{name}' יתווסף לאחר חיבור שמירת הנתונים.", "אישור");
+        InitializeComponent();
+        BindingContext = vm;
     }
 }

@@ -1,6 +1,12 @@
+using ProjectAndroidRecipes.ViewModels;
+
 namespace ProjectAndroidRecipes.Views;
 
 public partial class ShopingListPage : ContentPage
 {
-    public ShopingListPage() => InitializeComponent();
+    public ShopingListPage(ShopingListVm vm)
+    {
+        InitializeComponent();
+        BindingContext = vm;
+    }
 }

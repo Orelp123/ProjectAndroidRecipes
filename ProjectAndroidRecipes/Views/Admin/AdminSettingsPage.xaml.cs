@@ -1,6 +1,12 @@
+using ProjectAndroidRecipes.ViewModels;
+
 namespace ProjectAndroidRecipes.Views;
 
 public partial class AdminSettingsPage : ContentPage
 {
-    public AdminSettingsPage() => InitializeComponent();
+    public AdminSettingsPage(AdminSettingsVm vm)
+    {
+        InitializeComponent();
+        BindingContext = vm;
+    }
 }

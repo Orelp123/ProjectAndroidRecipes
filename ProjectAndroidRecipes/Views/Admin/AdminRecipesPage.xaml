@@ -3,38 +3,48 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="ProjectAndroidRecipes.Views.AdminRecipesPage"
-    Title="ניהול מתכונים"
+    Title=""
     FlowDirection="RightToLeft">
     <ScrollView>
-        <VerticalStackLayout Padding="24,28" Spacing="18" BackgroundColor="#FBF7F0">
-            <Label
-                Text="ניהול מתכונים"
-                FontSize="28"
-                FontAttributes="Bold"
-                TextColor="{StaticResource TextDark}" />
-            <Label Text="סקירה ואישור מתכונים" FontSize="15" TextColor="{StaticResource TextMuted}" />
-            <Picker Title="הצגת מתכונים">
-                <Picker.Items>
-                    <x:String>כל המתכונים</x:String>
-                    <x:String>ממתינים לאישור</x:String>
-                    <x:String>מוסתרים</x:String>
-                </Picker.Items>
-            </Picker>
-            <Entry Placeholder="חיפוש מתכון או מחבר" />
-            <Border Style="{StaticResource FieldBorder}" Padding="14">
-                <VerticalStackLayout Spacing="8">
-                    <Label Text="פשטידת ירקות" FontAttributes="Bold" />
-                    <Label Text="מאת: דנה לוי  ·  ממתין לאישור" />
-                    <HorizontalStackLayout>
-                        <Button Text="אשר" Style="{StaticResource PrimaryButton}" />
-                        <Button Text="דחה" Style="{StaticResource SecondaryButton}" />
-                    </HorizontalStackLayout>
+        <VerticalStackLayout Padding="20,4,20,40" Spacing="16">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="ניהול מתכונים" Style="{StaticResource LargeTitle}" />
+                <Label Text="סקירה ואישור מתכונים" Style="{StaticResource PageSubtitle}" />
+            </VerticalStackLayout>
+            <Border Style="{StaticResource SearchBorder}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <Image Source="ic_search_gray.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                    <Entry Grid.Column="1" Placeholder="חיפוש מתכון או מחבר" Style="{StaticResource FieldEntry}" />
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource FieldBorder}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Picker Title="הצגת מתכונים">
+                        <Picker.Items>
+                            <x:String>כל המתכונים</x:String>
+                            <x:String>ממתינים לאישור</x:String>
+                            <x:String>מוסתרים</x:String>
+                        </Picker.Items>
+                    </Picker>
+                    <Image Grid.Column="1" Source="ic_updown.png" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" InputTransparent="True" />
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource GroupCard}" Padding="16">
+                <VerticalStackLayout Spacing="14">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="פשטידת ירקות" Style="{StaticResource RowHeadline}" />
+                        <Label Text="מאת: דנה לוי  ·  ממתין לאישור" Style="{StaticResource RowDetail}" />
+                    </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Text="אשר" Style="{StaticResource PrimaryButton}" FontSize="15" MinimumHeightRequest="44" Padding="18,8" />
+                        <Button Grid.Column="1" Text="דחה" Style="{StaticResource DestructiveSmallButton}" />
+                    </Grid>
                 </VerticalStackLayout>
             </Border>
-            <Border Style="{StaticResource FieldBorder}" Padding="14">
-                <VerticalStackLayout>
-                    <Label Text="מרק עדשים" FontAttributes="Bold" />
-                    <Label Text="מאת: יובל כהן  ·  פורסם" />
+            <Border Style="{StaticResource GroupCard}" Padding="16">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="מרק עדשים" Style="{StaticResource RowHeadline}" />
+                    <Label Text="מאת: יובל כהן  ·  פורסם" Style="{StaticResource RowDetail}" />
                 </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>

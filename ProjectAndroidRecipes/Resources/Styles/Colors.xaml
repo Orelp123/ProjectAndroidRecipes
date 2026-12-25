@@ -1,26 +1,70 @@
-﻿<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
-    <Color x:Key="Primary">#B86B72</Color>
-    <Color x:Key="PrimaryDark">#D99A91</Color>
-    <Color x:Key="PrimaryDarkText">#5A4A42</Color>
-    <Color x:Key="Secondary">#E9D8C4</Color>
-    <Color x:Key="SecondaryDarkText">#A0785A</Color>
-    <Color x:Key="Tertiary">#A0785A</Color>
-    <Color x:Key="White">#FFFDF9</Color>
-    <Color x:Key="Black">#5A4A42</Color>
-    <Color x:Key="Magenta">#B86B72</Color>
-    <Color x:Key="MidnightBlue">#5A4A42</Color>
-    <Color x:Key="OffBlack">#5A4A42</Color>
-    <Color x:Key="Gray100">#F7F0E7</Color>
-    <Color x:Key="Gray200">#EADFD0</Color>
-    <Color x:Key="Gray300">#D9C9BC</Color>
-    <Color x:Key="Gray400">#B7A89A</Color>
-    <Color x:Key="Gray500">#9A8A7E</Color>
-    <Color x:Key="Gray600">#76675E</Color>
-    <Color x:Key="Gray900">#5A4A42</Color>
-    <Color x:Key="Gray950">#FBF7F0</Color>
+    <!-- ================= צבע מותג: כתום חם אחד לפעולות ================= -->
+    <!-- רקע לכפתור ראשי, טקסט לבן מעליו 4.55:1 -->
+    <Color x:Key="Primary">#C55300</Color>
+    <Color x:Key="PrimaryDark">#C55300</Color>
+    <Color x:Key="PrimaryDarkText">#FFFFFF</Color>
+    <!-- טקסט בצבע המותג על רקע בהיר / כהה -->
+    <Color x:Key="AccentTextLight">#AD4700</Color>
+    <Color x:Key="AccentTextDark">#FF9F4A</Color>
+    <Color x:Key="AccentTintLight">#1FFF8D28</Color>
+    <Color x:Key="AccentTintDark">#33FF9230</Color>
+
+    <!-- ================= רקעים ================= -->
+    <Color x:Key="GroupedLight">#F2F2F7</Color>
+    <Color x:Key="GroupedDark">#000000</Color>
+    <Color x:Key="CellLight">#FFFFFF</Color>
+    <Color x:Key="CellDark">#1C1C1E</Color>
+    <Color x:Key="ElevatedDark">#2C2C2E</Color>
+    <Color x:Key="FillLight">#1F787880</Color>
+    <Color x:Key="FillDark">#3D787880</Color>
+    <Color x:Key="SegmentSelectedLight">#FFFFFF</Color>
+    <Color x:Key="SegmentSelectedDark">#636366</Color>
+    <Color x:Key="ScrimLight">#66000000</Color>
+    <Color x:Key="ScrimDark">#99000000</Color>
+
+    <!-- ================= טקסט וקווים ================= -->
+    <Color x:Key="LabelLight">#000000</Color>
+    <Color x:Key="LabelDark">#FFFFFF</Color>
+    <Color x:Key="Label2Light">#BA3C3C43</Color>
+    <Color x:Key="Label2Dark">#99EBEBF5</Color>
+    <Color x:Key="SeparatorLight">#4A3C3C43</Color>
+    <Color x:Key="SeparatorDark">#99545458</Color>
+
+    <!-- ================= סטטוס ================= -->
+    <Color x:Key="DestructiveLight">#D70015</Color>
+    <Color x:Key="DestructiveDark">#FF6165</Color>
+    <Color x:Key="DestructiveFill">#DE332A</Color>
+    <Color x:Key="SwitchOn">#34C759</Color>
+
+    <!-- ================= אריחי סמלים ================= -->
+    <Color x:Key="TileOrange">#E06A00</Color>
+    <Color x:Key="TileGreen">#1F9D49</Color>
+    <Color x:Key="TileRed">#E5352B</Color>
+    <Color x:Key="TileBlue">#1E6EF4</Color>
+    <Color x:Key="TileIndigo">#564ADE</Color>
+    <Color x:Key="TileGray">#7C7C80</Color>
+
+    <!-- ================= סולם ניטרלי ================= -->
+    <Color x:Key="Secondary">#E5E5EA</Color>
+    <Color x:Key="SecondaryDarkText">#AEAEB2</Color>
+    <Color x:Key="Tertiary">#8E8E93</Color>
+    <Color x:Key="White">#FFFFFF</Color>
+    <Color x:Key="Black">#000000</Color>
+    <Color x:Key="Magenta">#C55300</Color>
+    <Color x:Key="MidnightBlue">#000000</Color>
+    <Color x:Key="OffBlack">#000000</Color>
+    <Color x:Key="Gray100">#F2F2F7</Color>
+    <Color x:Key="Gray200">#E5E5EA</Color>
+    <Color x:Key="Gray300">#D1D1D6</Color>
+    <Color x:Key="Gray400">#C7C7CC</Color>
+    <Color x:Key="Gray500">#8E8E93</Color>
+    <Color x:Key="Gray600">#636366</Color>
+    <Color x:Key="Gray900">#1C1C1E</Color>
+    <Color x:Key="Gray950">#1C1C1E</Color>
     <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}" />
     <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}" />
     <SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource Tertiary}" />
@@ -34,4 +78,22 @@
     <SolidColorBrush x:Key="Gray600Brush" Color="{StaticResource Gray600}" />
     <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}" />
     <SolidColorBrush x:Key="Gray950Brush" Color="{StaticResource Gray950}" />
+
+    <!-- ================= רקעי צלחת לתמונות מתכונים ================= -->
+    <LinearGradientBrush x:Key="DishWarm" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFC078" Offset="0" />
+        <GradientStop Color="#F08A3C" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="DishGreen" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#CFE8A9" Offset="0" />
+        <GradientStop Color="#7DB95C" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="DishRed" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFB4A0" Offset="0" />
+        <GradientStop Color="#E8694F" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="DishCocoa" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#E3C3A6" Offset="0" />
+        <GradientStop Color="#A97750" Offset="1" />
+    </LinearGradientBrush>
 </ResourceDictionary>

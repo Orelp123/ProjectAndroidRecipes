@@ -1,6 +1,12 @@
-﻿namespace ProjectAndroidRecipes.Views;
+using ProjectAndroidRecipes.ViewModels;
+
+namespace ProjectAndroidRecipes.Views;
 
 public partial class AdminReportsPage : ContentPage
 {
-    public AdminReportsPage() => InitializeComponent();
+    public AdminReportsPage(AdminReportsVm vm)
+    {
+        InitializeComponent();
+        BindingContext = vm;
+    }
 }

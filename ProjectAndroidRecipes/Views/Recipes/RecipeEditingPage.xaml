@@ -3,228 +3,109 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="ProjectAndroidRecipes.Views.RecipeEditingPage"
-    Title="RecipeEditingPage">
-    <Grid BackgroundColor="#FBF7F0" FlowDirection="RightToLeft" RowDefinitions="Auto,*">
+    Title=""
+    FlowDirection="RightToLeft">
+    <Grid RowDefinitions="Auto,*">
         <!-- למעלה: כותרת (הוספת מתכון / עריכת מתכון) + כפתור שמור טיוטה -->
-        <Grid
-            Grid.Row="0"
-            ColumnDefinitions="*,Auto"
-            ColumnSpacing="10"
-            Padding="20,18,20,12"
-            BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource OffBlack}}">
-            <Label
-                Grid.Column="0"
-                Text="{Binding PageTitle}"
-                FontSize="22"
-                FontAttributes="Bold"
-                VerticalOptions="Center" />
-
-            <Button
-                Grid.Column="1"
-                Text="שמור טיוטה"
-                BackgroundColor="Transparent"
-                BorderWidth="1"
-                BorderColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray200}}"
-                TextColor="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}"
-                VerticalOptions="Center" />
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="20,4,20,12">
+            <Label Grid.Column="0" Text="{Binding PageTitle}" Style="{StaticResource LargeTitle}" VerticalOptions="Center" />
+            <Button Grid.Column="1" Text="שמור טיוטה" Style="{StaticResource SmallButton}" />
         </Grid>
         <!-- תוכן נגלל: שדות, מרכיבים, שלבים, תחתית -->
         <ScrollView Grid.Row="1">
-            <VerticalStackLayout Padding="20,14,20,32" Spacing="20">
+            <VerticalStackLayout Padding="20,4,20,40" Spacing="24">
                 <!-- שדות: העלאת תמונה -->
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="תמונה" FontSize="15" FontAttributes="Bold" />
-                    <Border
-                        Padding="0"
-                        HeightRequest="180"
-                        BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}">
-                        <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="16" />
-                        </Border.StrokeShape>
+                    <Label Text="תמונה" Style="{StaticResource GroupHeader}" />
+                    <Border Style="{StaticResource GroupCard}" HeightRequest="200">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer />
                         </Border.GestureRecognizers>
                         <Grid>
                             <Image Source="{Binding ImageUrl}" Aspect="AspectFill" />
-
-                            <VerticalStackLayout
-                                HorizontalOptions="Center"
-                                VerticalOptions="Center"
-                                Spacing="6"
-                                Padding="16"
-                                BackgroundColor="#CCFFFDF9">
-                                <Label
-                                    Text="📷 העלאת תמונה"
-                                    FontSize="15"
-                                    FontAttributes="Bold"
-                                    HorizontalOptions="Center"
-                                    TextColor="{StaticResource Black}" />
-                                <Label
-                                    Text="גלריה או מצלמה"
-                                    FontSize="12"
-                                    HorizontalOptions="Center"
-                                    TextColor="{StaticResource Gray500}" />
+                            <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="4" Padding="16">
+                                <Image Source="ic_camera.png" WidthRequest="40" HeightRequest="40" HorizontalOptions="Center" Margin="0,0,0,6" />
+                                <Label Text="העלאת תמונה" Style="{StaticResource RowHeadline}" HorizontalOptions="Center" />
+                                <Label Text="גלריה או מצלמה" Style="{StaticResource RowDetail}" HorizontalOptions="Center" />
                             </VerticalStackLayout>
                         </Grid>
                     </Border>
                 </VerticalStackLayout>
-                <!-- שדות: שם (חובה) -->
-                <VerticalStackLayout Spacing="6">
-                    <Label Text="שם המתכון *" FontSize="15" FontAttributes="Bold" />
-                    <Border
-                        Padding="12,2"
-                        BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}">
-                        <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="12" />
-                        </Border.StrokeShape>
-
-                        <Entry
-                            Text="{Binding Name}"
-                            Placeholder="הקלד שם מתכון"
-                            BackgroundColor="Transparent" />
-                    </Border>
-                </VerticalStackLayout>
-                <!-- שדות: תיאור -->
-                <VerticalStackLayout Spacing="6">
-                    <Label Text="תיאור" FontSize="15" FontAttributes="Bold" />
-                    <Border
-                        Padding="12,4"
-                        BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}">
-                        <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="12" />
-                        </Border.StrokeShape>
-
-                        <Editor
-                            Text="{Binding Description}"
-                            Placeholder="משפט או שניים על המתכון"
-                            MinimumHeightRequest="76"
-                            BackgroundColor="Transparent" />
-                    </Border>
-                </VerticalStackLayout>
-                <!-- שדות: זמן הכנה + מנות -->
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                    <VerticalStackLayout Grid.Column="0" Spacing="6">
-                        <Label Text="זמן הכנה (דקות)" FontSize="14" FontAttributes="Bold" />
-                        <Border
-                            Padding="12,2"
-                            BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}">
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="12" />
-                            </Border.StrokeShape>
-
-                            <Entry
-                                Text="{Binding PrepTimeMinutes}"
-                                Keyboard="Numeric"
-                                Placeholder="למשל 30"
-                                BackgroundColor="Transparent" />
-                        </Border>
+                <!-- שדות: שם (חובה), תיאור, זמן הכנה + מנות -->
+                <Border Style="{StaticResource GroupCard}">
+                    <VerticalStackLayout>
+                        <VerticalStackLayout Padding="16,10,16,2">
+                            <Label Text="שם המתכון *" Style="{StaticResource FieldLabel}" />
+                            <Entry Text="{Binding Name}" Placeholder="הקלד שם מתכון" Style="{StaticResource FieldEntry}" />
+                        </VerticalStackLayout>
+                        <BoxView Style="{StaticResource Separator}" />
+                        <VerticalStackLayout Padding="16,10,16,2">
+                            <Label Text="תיאור" Style="{StaticResource FieldLabel}" />
+                            <Editor Text="{Binding Description}" Placeholder="משפט או שניים על המתכון" MinimumHeightRequest="76" />
+                        </VerticalStackLayout>
+                        <BoxView Style="{StaticResource Separator}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Padding="16,10,16,2">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="זמן הכנה (דקות)" Style="{StaticResource FieldLabel}" />
+                                <Entry Text="{Binding PrepTimeMinutes}" Keyboard="Numeric" Placeholder="למשל 30" Style="{StaticResource FieldEntry}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="מנות" Style="{StaticResource FieldLabel}" />
+                                <Entry Text="{Binding Servings}" Keyboard="Numeric" Placeholder="למשל 4" Style="{StaticResource FieldEntry}" />
+                            </VerticalStackLayout>
+                        </Grid>
                     </VerticalStackLayout>
-                    <VerticalStackLayout Grid.Column="1" Spacing="6">
-                        <Label Text="מנות" FontSize="14" FontAttributes="Bold" />
-                        <Border
-                            Padding="12,2"
-                            BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}">
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="12" />
-                            </Border.StrokeShape>
-
-                            <Entry
-                                Text="{Binding Servings}"
-                                Keyboard="Numeric"
-                                Placeholder="למשל 4"
-                                BackgroundColor="Transparent" />
-                        </Border>
-                    </VerticalStackLayout>
-                </Grid>
+                </Border>
                 <!-- שדות: רמת קושי (קל, בינוני, קשה) -->
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="רמת קושי" FontSize="15" FontAttributes="Bold" />
-                    <HorizontalStackLayout Spacing="8">
-                        <Border
-                            Padding="16,8"
-                            BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}">
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="16" />
-                            </Border.StrokeShape>
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer CommandParameter="קל" />
-                            </Border.GestureRecognizers>
-                            <Label Text="קל" FontSize="13" FontAttributes="Bold" />
-                        </Border>
-
-                        <Border
-                            Padding="16,8"
-                            BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}">
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="16" />
-                            </Border.StrokeShape>
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer CommandParameter="בינוני" />
-                            </Border.GestureRecognizers>
-                            <Label Text="בינוני" FontSize="13" FontAttributes="Bold" />
-                        </Border>
-
-                        <Border
-                            Padding="16,8"
-                            BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}">
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="16" />
-                            </Border.StrokeShape>
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer CommandParameter="קשה" />
-                            </Border.GestureRecognizers>
-                            <Label Text="קשה" FontSize="13" FontAttributes="Bold" />
-                        </Border>
-                    </HorizontalStackLayout>
+                    <Label Text="רמת קושי" Style="{StaticResource GroupHeader}" />
+                    <Border Style="{StaticResource SegmentTrack}">
+                        <Grid ColumnDefinitions="*,*,*">
+                                <Border Grid.Column="0" StrokeThickness="0" BackgroundColor="Transparent" StrokeShape="RoundRectangle 20" MinimumHeightRequest="40">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer CommandParameter="קל" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="קל" Style="{StaticResource RowTitle}" FontSize="15" HorizontalOptions="Center" />
+                                </Border>
+                                <Border Grid.Column="1" StrokeThickness="0" BackgroundColor="Transparent" StrokeShape="RoundRectangle 20" MinimumHeightRequest="40">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer CommandParameter="בינוני" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="בינוני" Style="{StaticResource RowTitle}" FontSize="15" HorizontalOptions="Center" />
+                                </Border>
+                                <Border Grid.Column="2" StrokeThickness="0" BackgroundColor="Transparent" StrokeShape="RoundRectangle 20" MinimumHeightRequest="40">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer CommandParameter="קשה" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="קשה" Style="{StaticResource RowTitle}" FontSize="15" HorizontalOptions="Center" />
+                                </Border>
+                        </Grid>
+                    </Border>
                 </VerticalStackLayout>
                 <!-- שדות: קטגוריה (סוג ארוחה ומטבח) -->
-                <VerticalStackLayout Spacing="6">
-                    <Label Text="קטגוריה" FontSize="15" FontAttributes="Bold" />
-                    <Border
-                        Padding="12,2"
-                        BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}">
-                        <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="12" />
-                        </Border.StrokeShape>
-
-                        <Picker
-                            Title="בחר קטגוריה (ארוחה / מטבח)"
-                            ItemsSource="{Binding Categories}"
-                            SelectedItem="{Binding SelectedCategory}" />
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="קטגוריה" Style="{StaticResource GroupHeader}" />
+                    <Border Style="{StaticResource FieldBorder}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Picker
+                                Title="בחר קטגוריה (ארוחה / מטבח)"
+                                ItemsSource="{Binding Categories}"
+                                SelectedItem="{Binding SelectedCategory}" />
+                            <Image Grid.Column="1" Source="ic_updown.png" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" InputTransparent="True" />
+                        </Grid>
                     </Border>
                 </VerticalStackLayout>
                 <!-- מרכיבים: שורות (כמות, יחידה, שם + אייקון פח) + כפתור + הוסף מרכיב -->
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="מרכיבים" FontSize="18" FontAttributes="Bold" />
-
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="מרכיבים" Style="{StaticResource SectionTitle}" />
                     <CollectionView ItemsSource="{Binding Ingredients}" SelectionMode="None">
                         <CollectionView.ItemTemplate>
                             <DataTemplate>
-                                <Border
-                                    Margin="0,0,0,8"
-                                    Padding="10,8"
-                                    BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}">
-                                    <Border.StrokeShape>
-                                        <RoundRectangle CornerRadius="12" />
-                                    </Border.StrokeShape>
-
-                                    <Grid
-                                        ColumnDefinitions="72,96,*,Auto"
-                                        ColumnSpacing="8"
-                                        VerticalOptions="Center">
-                                        <Entry
-                                            Grid.Column="0"
-                                            Text="{Binding Quantity}"
-                                            Keyboard="Numeric"
-                                            Placeholder="כמות" />
-
-                                        <Entry
-                                            Grid.Column="1"
-                                            Text="{Binding Unit}"
-                                            Placeholder="יחידה (כוסות)" />
-
+                                <Border Margin="0,0,0,8" Style="{StaticResource GroupCard}" Padding="16,4,4,4">
+                                    <Grid ColumnDefinitions="72,96,*,Auto" ColumnSpacing="8" VerticalOptions="Center">
+                                        <Entry Grid.Column="0" Text="{Binding Quantity}" Keyboard="Numeric" Placeholder="כמות" />
+                                        <Entry Grid.Column="1" Text="{Binding Unit}" Placeholder="יחידה (כוסות)" />
                                         <Entry Grid.Column="2" Text="{Binding Name}" Placeholder="שם (קמח)" />
-
                                         <ImageButton
                                             Grid.Column="3"
                                             Source="trash_icon.png"
@@ -239,46 +120,23 @@
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
                     </CollectionView>
-
-                    <Button
-                        Text="+ הוסף מרכיב"
-                        BackgroundColor="Transparent"
-                        BorderWidth="1"
-                        BorderColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
-                        TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}" />
+                    <Button Text="+ הוסף מרכיב" Style="{StaticResource SecondaryButton}" />
                 </VerticalStackLayout>
                 <!-- שלבים: תיבות טקסט ממוספרות (גרירה לשינוי סדר + פח מוחק) + כפתור + הוסף שלב -->
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="שלבים" FontSize="18" FontAttributes="Bold" />
-
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="שלבים" Style="{StaticResource SectionTitle}" />
                     <CollectionView ItemsSource="{Binding Steps}" CanReorderItems="True" SelectionMode="None">
                         <CollectionView.ItemTemplate>
                             <DataTemplate>
-                                <Border
-                                    Margin="0,0,0,10"
-                                    Padding="12,10"
-                                    BackgroundColor="{AppThemeBinding Light=#FFFDF9, Dark={StaticResource Gray950}}">
-                                    <Border.StrokeShape>
-                                        <RoundRectangle CornerRadius="12" />
-                                    </Border.StrokeShape>
-                                    <VerticalStackLayout Spacing="8">
-                                        <Grid
-                                            ColumnDefinitions="Auto,*,Auto,Auto"
-                                            ColumnSpacing="8"
-                                            VerticalOptions="Center">
+                                <Border Margin="0,0,0,10" Style="{StaticResource GroupCard}" Padding="16,6,6,10">
+                                    <VerticalStackLayout Spacing="4">
+                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8" VerticalOptions="Center">
                                             <Label
                                                 Grid.Column="0"
                                                 Text="{Binding StepNumber, StringFormat='שלב {0}'}"
-                                                FontAttributes="Bold"
+                                                Style="{StaticResource RowHeadline}"
                                                 VerticalOptions="Center" />
-
-                                            <Label
-                                                Grid.Column="2"
-                                                Text="☰"
-                                                FontSize="18"
-                                                VerticalOptions="Center"
-                                                TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray200}}" />
-
+                                            <Image Grid.Column="2" Source="ic_grip.png" WidthRequest="22" HeightRequest="22" VerticalOptions="Center" />
                                             <ImageButton
                                                 Grid.Column="3"
                                                 Source="trash_icon.png"
@@ -289,42 +147,18 @@
                                                 Padding="10"
                                                 AutomationProperties.Name="מחק שלב" />
                                         </Grid>
-
-                                        <Editor
-                                            Text="{Binding Instruction}"
-                                            Placeholder="תאר את השלב (אפשר לציין זמן לטיימר)"
-                                            MinimumHeightRequest="64"
-                                            BackgroundColor="Transparent" />
+                                        <Editor Text="{Binding Instruction}" Placeholder="תאר את השלב (אפשר לציין זמן לטיימר)" MinimumHeightRequest="64" />
                                     </VerticalStackLayout>
                                 </Border>
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
                     </CollectionView>
-
-                    <Button
-                        Text="+ הוסף שלב"
-                        BackgroundColor="Transparent"
-                        BorderWidth="1"
-                        BorderColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
-                        TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}" />
+                    <Button Text="+ הוסף שלב" Style="{StaticResource SecondaryButton}" />
                 </VerticalStackLayout>
                 <!-- תחתית: כפתורי פרסם וביטול -->
                 <Grid ColumnDefinitions="2*,*" ColumnSpacing="12" Margin="0,8,0,0">
-                    <Button
-                        Grid.Column="0"
-                        Text="{Binding SubmitButtonText}"
-                        HeightRequest="52"
-                        FontSize="16"
-                        FontAttributes="Bold" />
-
-                    <Button
-                        Grid.Column="1"
-                        Text="ביטול"
-                        HeightRequest="52"
-                        BackgroundColor="Transparent"
-                        BorderWidth="1"
-                        BorderColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray200}}"
-                        TextColor="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
+                    <Button Grid.Column="0" Text="{Binding SubmitButtonText}" Style="{StaticResource PrimaryButton}" />
+                    <Button Grid.Column="1" Text="ביטול" Style="{StaticResource OutlineButton}" />
                 </Grid>
             </VerticalStackLayout>
         </ScrollView>
