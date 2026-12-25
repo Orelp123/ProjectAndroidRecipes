@@ -1,4 +1,4 @@
-﻿namespace ProjectAndroidRecipes.Views;
+namespace ProjectAndroidRecipes.Views;
 
 public partial class AdminSettingsPage : ContentPage
 {

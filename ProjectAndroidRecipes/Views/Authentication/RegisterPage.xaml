@@ -3,11 +3,15 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="ProjectAndroidRecipes.Views.RegisterPage"
+    xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2021/maui/toolkit"
+    x:DataType="vm:RegisterVm"
+    
     Title="RegisterPage">
     <Grid BackgroundColor="#FBF7F0">
         <ScrollView>
             <VerticalStackLayout Padding="24,40,24,32" Spacing="20">
-                <Button Style="{StaticResource BackButton}" />
+                <Button Style="{StaticResource BackButton}"  />
 
                 <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
                     <Label
@@ -26,7 +30,7 @@
                 <VerticalStackLayout Spacing="6">
                     <Label Text="שם משתמש" Style="{StaticResource FieldLabel}" />
                     <Border Style="{StaticResource FieldBorder}">
-                        <Entry Placeholder="בחר שם משתמש" Style="{StaticResource FieldEntry}" />
+                        <Entry x:Name="UsernameEntry" Text="{Binding Name}" Placeholder="בחר שם משתמש" Style="{StaticResource FieldEntry}" />
                     </Border>
                     <Label Text="השם יוצג בפרופיל ובמתכונים שלך" Style="{StaticResource HintLabel}" />
                 </VerticalStackLayout>
@@ -35,6 +39,8 @@
                     <Label Text="אימייל" Style="{StaticResource FieldLabel}" />
                     <Border Style="{StaticResource FieldBorder}">
                         <Entry
+                            x:Name="EmailEntry"
+                            Text="{Binding Email}"
                             Placeholder="name@example.com"
                             Keyboard="Email"
                             Style="{StaticResource FieldEntry}" />
@@ -45,6 +51,8 @@
                     <Label Text="סיסמה" Style="{StaticResource FieldLabel}" />
                     <Border Style="{StaticResource FieldBorder}">
                         <Entry
+                            x:Name="PasswordEntry"
+                            Text="{Binding Password}"
                             Placeholder="לפחות 8 תווים"
                             IsPassword="True"
                             Style="{StaticResource FieldEntry}">
@@ -62,9 +70,11 @@
                 </VerticalStackLayout>
                 <!-- אימות סיסמה -->
                 <VerticalStackLayout Spacing="6">
-                    <Label Text="אימות סיסמה" Style="{StaticResource FieldLabel}" />
+                    <!--<Label Text="אימות סיסמה" Style="{StaticResource FieldLabel}" />
                     <Border Style="{StaticResource FieldBorder}">
                         <Entry
+                            x:Name="ConfirmPasswordEntry"
+                            Text="{Binding ConfirmPassword}"
                             Placeholder="הקלד שוב את הסיסמה"
                             IsPassword="True"
                             Style="{StaticResource FieldEntry}">
@@ -77,7 +87,7 @@
                                 </DataTrigger>
                             </Entry.Triggers>
                         </Entry>
-                    </Border>
+                    </Border>-->
                     <!-- הצג סיסמה (Binding) -->
                     <HorizontalStackLayout Spacing="4">
                         <CheckBox x:Name="ShowPassword" Color="{StaticResource Primary}" />
@@ -89,14 +99,14 @@
                     </HorizontalStackLayout>
                 </VerticalStackLayout>
                 <!-- תנאי שימוש -->
-                <HorizontalStackLayout Spacing="4">
+                <!--<HorizontalStackLayout Spacing="4">
                     <CheckBox x:Name="TermsCheck" Color="{StaticResource Primary}" />
                     <Label
                         Text="אני מסכים לתנאי השימוש"
                         TextColor="{StaticResource TextDark}"
                         FontSize="15"
                         VerticalOptions="Center" />
-                </HorizontalStackLayout>
+                </HorizontalStackLayout>-->
                 <!-- הרשמה / נקה -->
                 <Grid ColumnDefinitions="2*,*" ColumnSpacing="12">
                     <!-- מושבת (אפור) עד שמסמנים את תיבת התנאים -->
@@ -104,8 +114,9 @@
                         Grid.Column="0"
                         Text="הרשמה"
                         Style="{StaticResource PrimaryButton}"
-                        IsEnabled="{Binding Source={x:Reference TermsCheck}, Path=IsChecked}" />
-                    <Button Grid.Column="1" Text="נקה" Style="{StaticResource SecondaryButton}" />
+                        
+                        Command="{Binding AddUserCommand}" />
+                    <Button Grid.Column="1" Text="נקה" Style="{StaticResource SecondaryButton}"  />
                 </Grid>
                 <!-- כבר יש משתמש -->
                 <HorizontalStackLayout HorizontalOptions="Center" Spacing="4">
@@ -114,7 +125,7 @@
                         TextColor="{StaticResource TextMuted}"
                         FontSize="15"
                         VerticalOptions="Center" />
-                    <Button Text="התחבר" Style="{StaticResource LinkButton}" FontAttributes="Bold" />
+                    <Button Text="התחבר" Style="{StaticResource LinkButton}" FontAttributes="Bold"  />
                 </HorizontalStackLayout>
             </VerticalStackLayout>
         </ScrollView>

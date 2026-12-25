@@ -23,14 +23,16 @@
                     Text="☰"
                     Style="{StaticResource SecondaryButton}"
                     WidthRequest="52"
-                    HeightRequest="48" />
+                    HeightRequest="48"
+                    Clicked="OnMenuClicked" />
             </Grid>
             <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
                 <HorizontalStackLayout Spacing="10">
-                    <Button Text="בוקר" Style="{StaticResource SecondaryButton}" />
-                    <Button Text="ארוחת ערב" Style="{StaticResource SecondaryButton}" />
-                    <Button Text="קינוחים" Style="{StaticResource SecondaryButton}" />
-                    <Button Text="צמחוני" Style="{StaticResource SecondaryButton}" />
+                    <Button Text="חיפוש" Style="{StaticResource PrimaryButton}" Clicked="OnSearchClicked" />
+                    <Button Text="בוקר" Style="{StaticResource SecondaryButton}" Clicked="OnSearchClicked" />
+                    <Button Text="ארוחת ערב" Style="{StaticResource SecondaryButton}" Clicked="OnSearchClicked" />
+                    <Button Text="קינוחים" Style="{StaticResource SecondaryButton}" Clicked="OnSearchClicked" />
+                    <Button Text="צמחוני" Style="{StaticResource SecondaryButton}" Clicked="OnSearchClicked" />
                 </HorizontalStackLayout>
             </ScrollView>
             <VerticalStackLayout Spacing="10">
@@ -77,7 +79,7 @@
                                 Text="מטגנים בצל וגזר, מוסיפים שום ועדשים, מכסים במים ומבשלים כ־25 דקות עד לריכוך."
                                 TextColor="{StaticResource TextDark}"
                                 LineBreakMode="WordWrap" />
-                            <Button Text="שמירה למועדפים" Style="{StaticResource PrimaryButton}" />
+                            <Button Text="שמירה למועדפים" Style="{StaticResource PrimaryButton}" Clicked="OnSavedClicked" />
                         </VerticalStackLayout>
                     </VerticalStackLayout>
                 </Border>

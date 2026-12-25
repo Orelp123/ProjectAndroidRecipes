@@ -1,8 +1,10 @@
 ﻿using Microsoft.Extensions.Logging;
+using ProjectAndroidRecipes.Services;
+using ProjectAndroidRecipes.ViewModels;
 using ProjectAndroidRecipes.Views;
 
-namespace ProjectAndroidRecipes;
-
+namespace ProjectAndroidRecipes
+{ 
 public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
@@ -19,7 +21,7 @@ public static class MauiProgram
 #if DEBUG
         builder.Logging.AddDebug();
 #endif
-
+        builder.AddPages().AddVmPages().AddServices();
         return builder.Build();
     }
 
@@ -34,11 +36,14 @@ public static class MauiProgram
 
     public static MauiAppBuilder AddVmPages(this MauiAppBuilder builder)
     {
+        builder.Services.AddTransient<RegisterVm>();
         return builder;
     }
 
     public static MauiAppBuilder AddServices(this MauiAppBuilder builder)
     {
+        builder.Services.AddSingleton<FireBaseServices>();
         return builder;
     }
+}
 }

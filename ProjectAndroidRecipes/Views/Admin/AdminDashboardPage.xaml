@@ -41,6 +41,13 @@
             </Grid>
             <Label Text="פעילות אחרונה" FontSize="20" FontAttributes="Bold" />
             <Label Text="אין פעילות חדשה להצגה" />
+            <Label Text="קיצורי דרך לניהול" FontSize="20" FontAttributes="Bold" />
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                <Button Text="ניהול משתמשים" Clicked="OnUsersClicked" />
+                <Button Grid.Column="1" Text="ניהול מתכונים" Clicked="OnRecipesClicked" />
+                <Button Grid.Row="1" Text="דיווחים ופיקוח" Clicked="OnReportsClicked" />
+                <Button Grid.Row="1" Grid.Column="1" Text="הגדרות מנהל" Clicked="OnSettingsClicked" />
+            </Grid>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

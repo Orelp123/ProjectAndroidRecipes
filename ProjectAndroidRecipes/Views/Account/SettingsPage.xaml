@@ -23,7 +23,7 @@
             <Border Style="{StaticResource FieldBorder}" Padding="14">
                 <Label Text="שפה ונגישות     ›" />
             </Border>
-            <Button Text="התנתקות" Style="{StaticResource SecondaryButton}" />
+            <Button Text="התנתקות" Style="{StaticResource SecondaryButton}" Clicked="OnSignOutClicked" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

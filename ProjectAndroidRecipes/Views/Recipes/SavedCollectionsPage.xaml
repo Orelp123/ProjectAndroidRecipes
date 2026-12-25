@@ -16,7 +16,7 @@
                 Text="המתכונים ששמרת, מסודרים באוספים"
                 FontSize="15"
                 TextColor="{StaticResource TextMuted}" />
-            <Button Text="יצירת אוסף חדש" Style="{StaticResource PrimaryButton}" />
+            <Button Text="יצירת אוסף חדש" Style="{StaticResource PrimaryButton}" Clicked="OnCreateCollectionClicked" />
             <Label Text="האוספים שלי" FontSize="20" FontAttributes="Bold" />
             <Border Style="{StaticResource FieldBorder}" Padding="16">
                 <VerticalStackLayout>

@@ -8,7 +8,7 @@
         <ScrollView>
             <VerticalStackLayout Padding="24,40,24,32" Spacing="22">
                 <!-- חץ חזרה -->
-                <Button Style="{StaticResource BackButton}" />
+                <Button Style="{StaticResource BackButton}" Clicked="OnBackClicked" />
 
                 <!-- כותרת -->
                 <VerticalStackLayout HorizontalOptions="Center" Spacing="10">
@@ -40,14 +40,14 @@
                 <VerticalStackLayout Spacing="6">
                     <Label Text="שם משתמש" Style="{StaticResource FieldLabel}" />
                     <Border Style="{StaticResource FieldBorder}">
-                        <Entry Placeholder="הקלד שם משתמש או אימייל" Style="{StaticResource FieldEntry}" />
+                <Entry x:Name="UsernameEntry" Text="{Binding UserName}" Placeholder="הקלד שם משתמש או אימייל" Style="{StaticResource FieldEntry}" />
                     </Border>
                 </VerticalStackLayout>
                 <!-- סיסמה -->
                 <VerticalStackLayout Spacing="6">
                     <Label Text="סיסמה" Style="{StaticResource FieldLabel}" />
                     <Border Style="{StaticResource FieldBorder}">
-                        <Entry Placeholder="הקלד סיסמה" IsPassword="True" Style="{StaticResource FieldEntry}">
+                <Entry x:Name="PasswordEntry" Text="{Binding Password}" Placeholder="הקלד סיסמה" IsPassword="True" Style="{StaticResource FieldEntry}">
                             <Entry.Triggers>
                                 <DataTrigger
                                     TargetType="Entry"
@@ -75,16 +75,17 @@
                         IsVisible="False" />
                 </VerticalStackLayout>
                 <!-- קישור שכחת סיסמה -->
-                <Button Text="שכחת סיסמה?" Style="{StaticResource LinkButton}" HorizontalOptions="Start" />
+                <Button Text="שכחת סיסמה?" Style="{StaticResource LinkButton}" HorizontalOptions="Start" Clicked="OnForgotPasswordClicked" />
 
                 <!-- שמור / נקה (לפי השרטוט) -->
                 <Grid ColumnDefinitions="2*,*" ColumnSpacing="12">
-                    <Button Grid.Column="0" Text="שמור" Style="{StaticResource PrimaryButton}" />
+                    <Button Grid.Column="0" Text="שמור" Style="{StaticResource PrimaryButton}" Clicked="OnLoginClicked" />
                     <Button
                         Grid.Column="1"
                         Text="נקה"
                         Style="{StaticResource SecondaryButton}"
-                        HeightRequest="56" />
+                        HeightRequest="56"
+                        Clicked="OnClearClicked" />
                 </Grid>
                 <!-- אין לך משתמש -->
                 <HorizontalStackLayout HorizontalOptions="Center" Spacing="4">
@@ -93,7 +94,7 @@
                         TextColor="{StaticResource TextMuted}"
                         FontSize="15"
                         VerticalOptions="Center" />
-                    <Button Text="לחץ כאן להרשמה" Style="{StaticResource LinkButton}" FontAttributes="Bold" />
+                    <Button Text="לחץ כאן להרשמה" Style="{StaticResource LinkButton}" FontAttributes="Bold" Clicked="OnRegisterClicked" />
                 </HorizontalStackLayout>
             </VerticalStackLayout>
         </ScrollView>

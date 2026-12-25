@@ -35,7 +35,8 @@
                         HorizontalOptions="Center" />
                 </VerticalStackLayout>
                 <!-- הרשמה או התחברות -->
-                <Button Text="הרשמה או התחברות" Style="{StaticResource PrimaryButton}" />
+                <Button Text="הרשמה או התחברות" Style="{StaticResource PrimaryButton}" Clicked="OnSignInClicked" />
+                <Button Text="המשך כאורח" Style="{StaticResource LinkButton}" HorizontalOptions="Center" Clicked="OnGuestContinueClicked" />
 
                 <!-- המלצות למתכונים -->
                 <VerticalStackLayout Spacing="14">
@@ -59,7 +60,7 @@
                                 <Grid RowDefinitions="130,*">
                                     <Grid BackgroundColor="#F0E6DA">
                                         <Image Source="recipe1.png" Aspect="AspectFill" />
-                                        <Button Style="{StaticResource PlusButton}" />
+                                        <Button Style="{StaticResource PlusButton}" Clicked="OnGuestActionClicked" />
                                     </Grid>
                                     <VerticalStackLayout Grid.Row="1" Padding="14,10" Spacing="4">
                                         <Label Text="פסטה ברוטב עגבניות" Style="{StaticResource CardTitle}" />
@@ -79,7 +80,7 @@
                                 <Grid RowDefinitions="130,*">
                                     <Grid BackgroundColor="#F0E6DA">
                                         <Image Source="recipe2.png" Aspect="AspectFill" />
-                                        <Button Style="{StaticResource PlusButton}" />
+                                        <Button Style="{StaticResource PlusButton}" Clicked="OnGuestActionClicked" />
                                     </Grid>
                                     <VerticalStackLayout Grid.Row="1" Padding="14,10" Spacing="4">
                                         <Label Text="שקשוקה קלאסית" Style="{StaticResource CardTitle}" />
@@ -99,7 +100,7 @@
                                 <Grid RowDefinitions="130,*">
                                     <Grid BackgroundColor="#F0E6DA">
                                         <Image Source="recipe3.png" Aspect="AspectFill" />
-                                        <Button Style="{StaticResource PlusButton}" />
+                                        <Button Style="{StaticResource PlusButton}" Clicked="OnGuestActionClicked" />
                                     </Grid>
                                     <VerticalStackLayout Grid.Row="1" Padding="14,10" Spacing="4">
                                         <Label Text="עוגת שוקולד" Style="{StaticResource CardTitle}" />
@@ -119,7 +120,7 @@
                                 <Grid RowDefinitions="130,*">
                                     <Grid BackgroundColor="#F0E6DA">
                                         <Image Source="recipe4.png" Aspect="AspectFill" />
-                                        <Button Style="{StaticResource PlusButton}" />
+                                        <Button Style="{StaticResource PlusButton}" Clicked="OnGuestActionClicked" />
                                     </Grid>
                                     <VerticalStackLayout Grid.Row="1" Padding="14,10" Spacing="4">
                                         <Label Text="סלט יווני" Style="{StaticResource CardTitle}" />
@@ -152,8 +153,8 @@
                         FontAttributes="Bold"
                         TextColor="{StaticResource TextDark}"
                         HorizontalTextAlignment="Center" />
-                    <Button Text="התחברות" Style="{StaticResource PrimaryButton}" />
-                    <Button Text="ביטול" Style="{StaticResource SecondaryButton}" />
+                    <Button Text="התחברות" Style="{StaticResource PrimaryButton}" Clicked="OnPromptSignInClicked" />
+                    <Button Text="ביטול" Style="{StaticResource SecondaryButton}" Clicked="OnPromptCancelClicked" />
                 </VerticalStackLayout>
             </Border>
         </Grid>

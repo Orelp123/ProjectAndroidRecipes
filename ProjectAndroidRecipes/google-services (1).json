@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "631779905523",
+    "firebase_url": "https://projectandroidrecipe-default-rtdb.firebaseio.com",
+    "project_id": "projectandroidrecipe",
+    "storage_bucket": "projectandroidrecipe.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:631779905523:android:e6fd3d115c8e0bf9934c86",
+        "android_client_info": {
+          "package_name": "com.companyname.projectandroidrecipes"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAnNWv2bfibTRummsBuiw_QY-bfunb-1M8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
