@@ -34,19 +34,31 @@ namespace ProjectAndroidRecipes.ViewModels
 
 
         [RelayCommand]
-        private async void AddUser()
+        private Task GoToLogin() => ProjectAndroidRecipes.Views.PageNavigation.GoToAsync("LoginPage");
+
+        [RelayCommand]
+        private async Task AddUser()
         {
+            if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
+            {
+                await Shell.Current.DisplayAlertAsync("אין חיבור לאינטרנט", "התחבר לאינטרנט ונסה שוב", "אישור");
+                return;
+            }
             
             
             User user = new User
             {
                 UserName = Name,
                 Password = Password,
-               Email = this.Email
+                Email = this.Email
                 
 
             };
-            await data.SaveAsync(GlobalConst.CollectionUsers, user);
+            bool saved = await data.SaveAsync(GlobalConst.CollectionUsers, user);
+            if (saved)
+                await Shell.Current.DisplayAlertAsync("נרשמת בהצלחה", "המשתמש נשמר", "אישור");
+            else
+                await Shell.Current.DisplayAlertAsync("ההרשמה נכשלה", "לא הצלחנו לשמור את המשתמש, נסה שוב", "אישור");
             
 
         }

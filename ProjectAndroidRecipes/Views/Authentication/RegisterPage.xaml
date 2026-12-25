@@ -96,7 +96,7 @@
                 <!-- כבר יש משתמש -->
                 <HorizontalStackLayout HorizontalOptions="Center">
                     <Label Text="כבר יש לך משתמש?" Style="{StaticResource RowDetail}" VerticalOptions="Center" />
-                    <Button Text="התחבר" Style="{StaticResource LinkButton}" FontSize="15" FontAttributes="Bold" />
+                    <Button Text="התחבר" Command="{Binding GoToLoginCommand}" Style="{StaticResource LinkButton}" FontSize="15" FontAttributes="Bold" />
                 </HorizontalStackLayout>
             </VerticalStackLayout>
     </ScrollView>

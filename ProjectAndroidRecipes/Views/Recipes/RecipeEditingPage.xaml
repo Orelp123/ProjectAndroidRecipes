@@ -3,13 +3,16 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="ProjectAndroidRecipes.Views.RecipeEditingPage"
+    xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
+    xmlns:models="clr-namespace:ProjectAndroidRecipes.Models"
+    x:DataType="vm:RecipeEditingVm"
     Title=""
     FlowDirection="RightToLeft">
     <Grid RowDefinitions="Auto,*">
         <!-- למעלה: כותרת (הוספת מתכון / עריכת מתכון) + כפתור שמור טיוטה -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="20,4,20,12">
             <Label Grid.Column="0" Text="{Binding PageTitle}" Style="{StaticResource LargeTitle}" VerticalOptions="Center" />
-            <Button Grid.Column="1" Text="שמור טיוטה" Style="{StaticResource SmallButton}" />
+            <Button Grid.Column="1" Text="שמור טיוטה" Command="{Binding SaveDraftCommand}" Style="{StaticResource SmallButton}" />
         </Grid>
         <!-- תוכן נגלל: שדות, מרכיבים, שלבים, תחתית -->
         <ScrollView Grid.Row="1">
@@ -19,11 +22,11 @@
                     <Label Text="תמונה" Style="{StaticResource GroupHeader}" />
                     <Border Style="{StaticResource GroupCard}" HeightRequest="200">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer />
+                            <TapGestureRecognizer Command="{Binding AddPhotoCommand}" />
                         </Border.GestureRecognizers>
                         <Grid>
-                            <Image Source="{Binding ImageUrl}" Aspect="AspectFill" />
-                            <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="4" Padding="16">
+                            <Image Source="{Binding Photo}" Aspect="AspectFill" />
+                            <VerticalStackLayout IsVisible="{Binding HasNoPhoto}" HorizontalOptions="Center" VerticalOptions="Center" Spacing="4" Padding="16">
                                 <Image Source="ic_camera.png" WidthRequest="40" HeightRequest="40" HorizontalOptions="Center" Margin="0,0,0,6" />
                                 <Label Text="העלאת תמונה" Style="{StaticResource RowHeadline}" HorizontalOptions="Center" />
                                 <Label Text="גלריה או מצלמה" Style="{StaticResource RowDetail}" HorizontalOptions="Center" />
@@ -63,20 +66,35 @@
                         <Grid ColumnDefinitions="*,*,*">
                                 <Border Grid.Column="0" StrokeThickness="0" BackgroundColor="Transparent" StrokeShape="RoundRectangle 20" MinimumHeightRequest="40">
                                     <Border.GestureRecognizers>
-                                        <TapGestureRecognizer CommandParameter="קל" />
+                                        <TapGestureRecognizer Command="{Binding SelectDifficultyCommand}" CommandParameter="{x:Static models:RecipeDifficulty.Easy}" />
                                     </Border.GestureRecognizers>
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding Difficulty}" Value="{x:Static models:RecipeDifficulty.Easy}">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SegmentSelectedLight}, Dark={StaticResource SegmentSelectedDark}}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
                                     <Label Text="קל" Style="{StaticResource RowTitle}" FontSize="15" HorizontalOptions="Center" />
                                 </Border>
                                 <Border Grid.Column="1" StrokeThickness="0" BackgroundColor="Transparent" StrokeShape="RoundRectangle 20" MinimumHeightRequest="40">
                                     <Border.GestureRecognizers>
-                                        <TapGestureRecognizer CommandParameter="בינוני" />
+                                        <TapGestureRecognizer Command="{Binding SelectDifficultyCommand}" CommandParameter="{x:Static models:RecipeDifficulty.Medium}" />
                                     </Border.GestureRecognizers>
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding Difficulty}" Value="{x:Static models:RecipeDifficulty.Medium}">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SegmentSelectedLight}, Dark={StaticResource SegmentSelectedDark}}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
                                     <Label Text="בינוני" Style="{StaticResource RowTitle}" FontSize="15" HorizontalOptions="Center" />
                                 </Border>
                                 <Border Grid.Column="2" StrokeThickness="0" BackgroundColor="Transparent" StrokeShape="RoundRectangle 20" MinimumHeightRequest="40">
                                     <Border.GestureRecognizers>
-                                        <TapGestureRecognizer CommandParameter="קשה" />
+                                        <TapGestureRecognizer Command="{Binding SelectDifficultyCommand}" CommandParameter="{x:Static models:RecipeDifficulty.Hard}" />
                                     </Border.GestureRecognizers>
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding Difficulty}" Value="{x:Static models:RecipeDifficulty.Hard}">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SegmentSelectedLight}, Dark={StaticResource SegmentSelectedDark}}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
                                     <Label Text="קשה" Style="{StaticResource RowTitle}" FontSize="15" HorizontalOptions="Center" />
                                 </Border>
                         </Grid>
@@ -100,11 +118,11 @@
                     <Label Text="מרכיבים" Style="{StaticResource SectionTitle}" />
                     <CollectionView ItemsSource="{Binding Ingredients}" SelectionMode="None">
                         <CollectionView.ItemTemplate>
-                            <DataTemplate>
+                            <DataTemplate x:DataType="vm:IngredientRow">
                                 <Border Margin="0,0,0,8" Style="{StaticResource GroupCard}" Padding="16,4,4,4">
                                     <Grid ColumnDefinitions="72,96,*,Auto" ColumnSpacing="8" VerticalOptions="Center">
                                         <Entry Grid.Column="0" Text="{Binding Quantity}" Keyboard="Numeric" Placeholder="כמות" />
-                                        <Entry Grid.Column="1" Text="{Binding Unit}" Placeholder="יחידה (כוסות)" />
+                                        <Picker Grid.Column="1" Title="יחידה" ItemsSource="{Binding Units}" SelectedItem="{Binding Unit}" />
                                         <Entry Grid.Column="2" Text="{Binding Name}" Placeholder="שם (קמח)" />
                                         <ImageButton
                                             Grid.Column="3"
@@ -114,20 +132,21 @@
                                             WidthRequest="44"
                                             HeightRequest="44"
                                             Padding="10"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RecipeEditingVm}}, Path=RemoveIngredientCommand, x:DataType=vm:RecipeEditingVm}"
                                             AutomationProperties.Name="מחק שורה" />
                                     </Grid>
                                 </Border>
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
                     </CollectionView>
-                    <Button Text="+ הוסף מרכיב" Style="{StaticResource SecondaryButton}" />
+                    <Button Text="+ הוסף מרכיב" Command="{Binding AddIngredientCommand}" Style="{StaticResource SecondaryButton}" />
                 </VerticalStackLayout>
                 <!-- שלבים: תיבות טקסט ממוספרות (גרירה לשינוי סדר + פח מוחק) + כפתור + הוסף שלב -->
                 <VerticalStackLayout Spacing="8">
                     <Label Text="שלבים" Style="{StaticResource SectionTitle}" />
                     <CollectionView ItemsSource="{Binding Steps}" CanReorderItems="True" SelectionMode="None">
                         <CollectionView.ItemTemplate>
-                            <DataTemplate>
+                            <DataTemplate x:DataType="vm:StepRow">
                                 <Border Margin="0,0,0,10" Style="{StaticResource GroupCard}" Padding="16,6,6,10">
                                     <VerticalStackLayout Spacing="4">
                                         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8" VerticalOptions="Center">
@@ -145,6 +164,7 @@
                                                 WidthRequest="44"
                                                 HeightRequest="44"
                                                 Padding="10"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RecipeEditingVm}}, Path=RemoveStepCommand, x:DataType=vm:RecipeEditingVm}"
                                                 AutomationProperties.Name="מחק שלב" />
                                         </Grid>
                                         <Editor Text="{Binding Instruction}" Placeholder="תאר את השלב (אפשר לציין זמן לטיימר)" MinimumHeightRequest="64" />
@@ -153,12 +173,12 @@
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
                     </CollectionView>
-                    <Button Text="+ הוסף שלב" Style="{StaticResource SecondaryButton}" />
+                    <Button Text="+ הוסף שלב" Command="{Binding AddStepCommand}" Style="{StaticResource SecondaryButton}" />
                 </VerticalStackLayout>
                 <!-- תחתית: כפתורי פרסם וביטול -->
                 <Grid ColumnDefinitions="2*,*" ColumnSpacing="12" Margin="0,8,0,0">
-                    <Button Grid.Column="0" Text="{Binding SubmitButtonText}" Style="{StaticResource PrimaryButton}" />
-                    <Button Grid.Column="1" Text="ביטול" Style="{StaticResource OutlineButton}" />
+                    <Button Grid.Column="0" Text="{Binding SubmitButtonText}" Command="{Binding AddRecipeCommand}" Style="{StaticResource PrimaryButton}" />
+                    <Button Grid.Column="1" Text="ביטול" Command="{Binding CancelCommand}" Style="{StaticResource OutlineButton}" />
                 </Grid>
             </VerticalStackLayout>
         </ScrollView>

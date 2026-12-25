@@ -3,6 +3,8 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="ProjectAndroidRecipes.Views.LoginPage"
+    xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
+    x:DataType="vm:LoginVm"
     Title=""
     FlowDirection="RightToLeft">
     <ScrollView>
@@ -53,20 +55,20 @@
                             </Grid>
                         </VerticalStackLayout>
                     </Border>
-                    <!-- הודעת שגיאה (מוסתרת עד שתחבר לוגיקה) -->
-                    <Label Text="שם המשתמש או הסיסמה שגויים" Style="{StaticResource ErrorLabel}" IsVisible="False" />
+                    <!-- הודעת שגיאה -->
+                    <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding HasError}" />
                     <!-- קישור שכחת סיסמה -->
-                    <Button Text="שכחת סיסמה?" Style="{StaticResource LinkButton}" FontSize="15" HorizontalOptions="Start" />
+                    <Button Text="שכחת סיסמה?" Command="{Binding GoToForgotPasswordCommand}" Style="{StaticResource LinkButton}" FontSize="15" HorizontalOptions="Start" />
                 </VerticalStackLayout>
-                <!-- שמור / נקה (לפי השרטוט) -->
+                <!-- התחבר / נקה -->
                 <Grid ColumnDefinitions="2*,*" ColumnSpacing="12">
-                    <Button Grid.Column="0" Text="שמור" Style="{StaticResource PrimaryButton}" />
-                    <Button Grid.Column="1" Text="נקה" Style="{StaticResource OutlineButton}" />
+                    <Button Grid.Column="0" Text="התחבר" Command="{Binding LoginCommand}" Style="{StaticResource PrimaryButton}" />
+                    <Button Grid.Column="1" Text="נקה" Command="{Binding ClearCommand}" Style="{StaticResource OutlineButton}" />
                 </Grid>
                 <!-- אין לך משתמש -->
                 <HorizontalStackLayout HorizontalOptions="Center">
                     <Label Text="אין לך משתמש?" Style="{StaticResource RowDetail}" VerticalOptions="Center" />
-                    <Button Text="לחץ כאן להרשמה" Style="{StaticResource LinkButton}" FontSize="15" FontAttributes="Bold" />
+                    <Button Text="לחץ כאן להרשמה" Command="{Binding GoToRegisterCommand}" Style="{StaticResource LinkButton}" FontSize="15" FontAttributes="Bold" />
                 </HorizontalStackLayout>
             </VerticalStackLayout>
     </ScrollView>

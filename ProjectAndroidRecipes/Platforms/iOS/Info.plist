@@ -4,6 +4,10 @@
 <dict>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Take photos of your recipes</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose photos for your recipes</string>
 	<key>UIDeviceFamily</key>
 	<array>
 		<integer>1</integer>
