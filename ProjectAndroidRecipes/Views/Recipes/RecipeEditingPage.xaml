@@ -10,10 +10,10 @@
     Title=""
     FlowDirection="RightToLeft">
     <Grid RowDefinitions="Auto,*">
-        <!-- למעלה: כותרת (הוספת מתכון / עריכת מתכון) + כפתור שמור טיוטה -->
+        <!-- למעלה: כותרת (הוספת מתכון / עריכת מתכון) + כפתור שמירת טיוטה -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="20,4,20,12">
             <Label Grid.Column="0" Text="{Binding PageTitle}" Style="{StaticResource LargeTitle}" VerticalOptions="Center" />
-            <Button Grid.Column="1" Text="שמור טיוטה" Command="{Binding SaveDraftCommand}" Style="{StaticResource SmallButton}" />
+            <Button Grid.Column="1" Text="שמירת טיוטה" Command="{Binding SaveDraftCommand}" IsVisible="{Binding CanSaveDraft}" Style="{StaticResource SmallButton}" />
         </Grid>
         <!-- תוכן נגלל: שדות, מרכיבים, שלבים, תחתית -->
         <ScrollView Grid.Row="1">
@@ -52,7 +52,10 @@
                             <Grid HeightRequest="140" Background="{StaticResource DishWarm}">
                                 <Label Text="{Binding EmojiPicker.Shown}" FontSize="80" FontAutoScalingEnabled="False" HorizontalOptions="Center" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
                             </Grid>
-                            <views:EmojiGrid Padding="8,12" BindingContext="{Binding EmojiPicker}" />
+                            <Button Text="בחירת אמוג'י" Command="{Binding ToggleEmojiGridCommand}" Style="{StaticResource LinkButton}" SemanticProperties.Hint="פותח וסוגר את האמוג'ים" />
+                            <ContentView IsVisible="{Binding IsEmojiGridOpen}">
+                                <views:EmojiGrid Padding="8,0,8,12" BindingContext="{Binding EmojiPicker}" />
+                            </ContentView>
                         </VerticalStackLayout>
                     </Border>
                     <Border Style="{StaticResource GroupCard}" HeightRequest="200" IsVisible="{Binding UsesPhoto}">
@@ -74,21 +77,21 @@
                     <VerticalStackLayout>
                         <VerticalStackLayout Padding="16,10,16,2">
                             <Label Text="שם המתכון *" Style="{StaticResource FieldLabel}" />
-                            <Entry Text="{Binding Name}" Placeholder="הקלד שם מתכון" Style="{StaticResource FieldEntry}" />
+                            <Entry Text="{Binding Name}" Placeholder="איך קוראים למתכון?" ReturnType="Next" Style="{StaticResource FieldEntry}" />
                         </VerticalStackLayout>
                         <BoxView Style="{StaticResource Separator}" />
                         <VerticalStackLayout Padding="16,10,16,2">
                             <Label Text="תיאור" Style="{StaticResource FieldLabel}" />
-                            <Editor Text="{Binding Description}" Placeholder="משפט או שניים על המתכון" MinimumHeightRequest="76" />
+                            <Editor Text="{Binding Description}" Placeholder="משפט או שניים על המתכון" AutoSize="TextChanges" MinimumHeightRequest="76" />
                         </VerticalStackLayout>
                         <BoxView Style="{StaticResource Separator}" />
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Padding="16,10,16,2">
                             <VerticalStackLayout Grid.Column="0">
-                                <Label Text="זמן הכנה (דקות)" Style="{StaticResource FieldLabel}" />
-                                <Entry Text="{Binding PrepTimeMinutes}" Keyboard="Numeric" Placeholder="למשל 30" Style="{StaticResource FieldEntry}" />
+                                <Label Text="זמן הכנה (דקות) *" Style="{StaticResource FieldLabel}" />
+                                <Entry Text="{Binding PrepTimeMinutes}" Keyboard="Numeric" ReturnType="Next" Placeholder="למשל 30" Style="{StaticResource FieldEntry}" />
                             </VerticalStackLayout>
                             <VerticalStackLayout Grid.Column="1">
-                                <Label Text="מנות" Style="{StaticResource FieldLabel}" />
+                                <Label Text="מנות *" Style="{StaticResource FieldLabel}" />
                                 <Entry Text="{Binding Servings}" Keyboard="Numeric" Placeholder="למשל 4" Style="{StaticResource FieldEntry}" />
                             </VerticalStackLayout>
                         </Grid>
@@ -137,30 +140,34 @@
                 </VerticalStackLayout>
                 <!-- שדות: קטגוריה (סוג ארוחה ומטבח) -->
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="קטגוריה" Style="{StaticResource GroupHeader}" />
-                    <Border Style="{StaticResource FieldBorder}">
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <Picker
-                                Title="בחר קטגוריה (ארוחה / מטבח)"
-                                ItemsSource="{Binding Categories}"
-                                SelectedItem="{Binding SelectedCategory}" />
-                            <Image Grid.Column="1" Source="ic_updown.png" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" InputTransparent="True" />
-                        </Grid>
-                    </Border>
+                    <Label Text="קטגוריות, אפשר לבחור כמה" Style="{StaticResource GroupHeader}" />
+                    <FlexLayout Direction="Row" Wrap="Wrap" BindableLayout.ItemsSource="{Binding Categories}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:FilterChip">
+                                <Button Text="{Binding Text}" Command="{Binding ToggleCommand}" Style="{StaticResource ChipButton}">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsOn}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentTintLight}, Dark={StaticResource AccentTintDark}}" />
+                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
                 </VerticalStackLayout>
-                <!-- מרכיבים: שורות (כמות, יחידה, שם + אייקון פח) + כפתור + הוסף מרכיב -->
+                <!-- מרכיבים: שורות (כמות, יחידה, שם + אייקון פח) + כפתור הוספת מרכיב -->
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="מרכיבים" Style="{StaticResource SectionTitle}" />
+                    <Label Text="מרכיבים *" Style="{StaticResource SectionTitle}" />
                     <CollectionView ItemsSource="{Binding Ingredients}" SelectionMode="None">
                         <CollectionView.ItemTemplate>
                             <DataTemplate x:DataType="vm:IngredientRow">
                                 <Border Margin="0,0,0,8" Style="{StaticResource GroupCard}" Padding="16,4,4,4">
-                                    <Grid ColumnDefinitions="72,96,*,Auto" ColumnSpacing="8" VerticalOptions="Center">
-                                        <Entry Grid.Column="0" Text="{Binding Quantity}" Keyboard="Numeric" Placeholder="כמות" />
-                                        <Picker Grid.Column="1" Title="יחידה" ItemsSource="{Binding Units}" SelectedItem="{Binding Unit}" />
-                                        <Entry Grid.Column="2" Text="{Binding Name}" Placeholder="שם (קמח)" />
+                                    <!-- השם בשורה משלו, כדי שגם שם ארוך ייראה כולו -->
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8">
+                                        <Entry Text="{Binding Name}" Placeholder="שם המרכיב, למשל קמח" ReturnType="Next" />
                                         <ImageButton
-                                            Grid.Column="3"
+                                            Grid.Column="1"
                                             Source="trash_icon.png"
                                             CommandParameter="{Binding .}"
                                             BackgroundColor="Transparent"
@@ -168,17 +175,22 @@
                                             HeightRequest="44"
                                             Padding="10"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RecipeEditingVm}}, Path=RemoveIngredientCommand, x:DataType=vm:RecipeEditingVm}"
-                                            AutomationProperties.Name="מחק שורה" />
+                                            AutomationProperties.Name="מחיקת המרכיב" />
+                                        <BoxView Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource Separator}" Margin="0,0,12,0" />
+                                        <Grid Grid.Row="2" Grid.ColumnSpan="2" ColumnDefinitions="*,*" ColumnSpacing="16" Padding="0,0,12,0">
+                                            <Entry Text="{Binding Quantity}" Keyboard="Numeric" Placeholder="כמות" />
+                                            <Picker Grid.Column="1" Title="יחידה" ItemsSource="{Binding Units}" SelectedItem="{Binding Unit}" />
+                                        </Grid>
                                     </Grid>
                                 </Border>
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
                     </CollectionView>
-                    <Button Text="+ הוסף מרכיב" Command="{Binding AddIngredientCommand}" Style="{StaticResource SecondaryButton}" />
+                    <Button Text="+ הוספת מרכיב" Command="{Binding AddIngredientCommand}" Style="{StaticResource SecondaryButton}" />
                 </VerticalStackLayout>
-                <!-- שלבים: תיבות טקסט ממוספרות (גרירה לשינוי סדר + פח מוחק) + כפתור + הוסף שלב -->
+                <!-- שלבים: תיבות טקסט ממוספרות (גרירה לשינוי סדר + פח מוחק) + כפתור הוספת שלב -->
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="שלבים" Style="{StaticResource SectionTitle}" />
+                    <Label Text="שלבים *" Style="{StaticResource SectionTitle}" />
                     <CollectionView ItemsSource="{Binding Steps}" CanReorderItems="True" SelectionMode="None">
                         <CollectionView.ItemTemplate>
                             <DataTemplate x:DataType="vm:StepRow">
@@ -200,21 +212,23 @@
                                                 HeightRequest="44"
                                                 Padding="10"
                                                 Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RecipeEditingVm}}, Path=RemoveStepCommand, x:DataType=vm:RecipeEditingVm}"
-                                                AutomationProperties.Name="מחק שלב" />
+                                                AutomationProperties.Name="מחיקת השלב" />
                                         </Grid>
-                                        <Editor Text="{Binding Instruction}" Placeholder="תאר את השלב (אפשר לציין זמן לטיימר)" MinimumHeightRequest="64" />
+                                        <Editor Text="{Binding Instruction}" Placeholder="מה עושים בשלב הזה?" AutoSize="TextChanges" MinimumHeightRequest="64" />
                                     </VerticalStackLayout>
                                 </Border>
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
                     </CollectionView>
-                    <Button Text="+ הוסף שלב" Command="{Binding AddStepCommand}" Style="{StaticResource SecondaryButton}" />
+                    <Button Text="+ הוספת שלב" Command="{Binding AddStepCommand}" Style="{StaticResource SecondaryButton}" />
                 </VerticalStackLayout>
                 <!-- תחתית: כפתורי פרסם וביטול -->
-                <Grid ColumnDefinitions="2*,*" ColumnSpacing="12" Margin="0,8,0,0">
+                <Label Text="* חובה כדי לפרסם. טיוטה אפשר לשמור גם רק עם שם" Style="{StaticResource HintLabel}" />
+                <Grid ColumnDefinitions="2*,*" ColumnSpacing="12">
                     <Button Grid.Column="0" Text="{Binding SubmitButtonText}" Command="{Binding AddRecipeCommand}" Style="{StaticResource PrimaryButton}" />
-                    <Button Grid.Column="1" Text="ביטול" Command="{Binding CancelCommand}" Style="{StaticResource OutlineButton}" />
+                    <Button Grid.Column="1" Text="ביטול" Command="{Binding LeaveCommand}" Style="{StaticResource OutlineButton}" />
                 </Grid>
+                <Button Text="מחיקת המתכון" Command="{Binding DeleteCommand}" IsVisible="{Binding IsEditing}" Style="{StaticResource DestructiveRowButton}" />
             </VerticalStackLayout>
         </ScrollView>
     </Grid>

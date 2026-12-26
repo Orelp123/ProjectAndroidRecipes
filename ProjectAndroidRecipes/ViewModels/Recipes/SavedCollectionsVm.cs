@@ -76,7 +76,7 @@ namespace ProjectAndroidRecipes.ViewModels
         });
 
         [RelayCommand]
-        private Task GoToLogin() => PageNavigation.GoToAsync("LoginPage");
+        private Task GoToLogin() => PageNavigation.OpenAsync(PageNavigation.SignIn);
 
         // Recipes on a tile are only a picture. The tile itself opens the collection.
         [RelayCommand]

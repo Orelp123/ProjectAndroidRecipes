@@ -24,11 +24,18 @@ namespace ProjectAndroidRecipes.ViewModels
     }
 
     // Finds recipes by words or by what is at home. Results change right away with every choice.
-    public partial class FilterAndSearchVm : ObservableObject
+    public partial class FilterAndSearchVm : ObservableObject, IQueryAttributable
     {
-        // The end of the slider means there is no time limit.
-        public const double NoTimeLimit = 120;
-        private const int TimeStep = 5;
+        // What the search starts with when another page opens it.
+        public const string MealKey = "Meal";
+        public const string DietKey = "Diet";
+        public const string PantryKey = "Pantry";
+
+        // The places on the time slider, in minutes. One place after the last means there is no limit.
+        private static readonly int[] TimeStops = [10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 480, 1440];
+        public static double NoTimeLimit { get; } = TimeStops.Length;
+        private static readonly string[] MealNames = ["ארוחת בוקר", "ארוחת צהריים", "ארוחת ערב", "נשנושים", Dessert];
+        private const string Dessert = "קינוחים";
 
         // Everyone has these, so they don't count as something at home or as something missing.
         private static readonly string[] Basics = ["מים", "מלח"];
@@ -39,6 +46,7 @@ namespace ProjectAndroidRecipes.ViewModels
         private List<Entry> recipes = [];
         private List<string> pantry = [];
         private bool isResetting;
+        private List<string> avoided = [];
 
         [ObservableProperty]
         private string _searchText = string.Empty;
@@ -49,7 +57,7 @@ namespace ProjectAndroidRecipes.ViewModels
         [NotifyPropertyChangedFor(nameof(ShowsResults))]
         private bool _isFilterOpen;
         [ObservableProperty]
-        private double _maxMinutes = NoTimeLimit;
+        private double _timeIndex = NoTimeLimit;
         // Null means every difficulty.
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(IsAnyDifficulty), nameof(IsEasy), nameof(IsMedium), nameof(IsHard))]
@@ -69,11 +77,17 @@ namespace ProjectAndroidRecipes.ViewModels
         public FilterAndSearchVm(FireBaseServices db)
         {
             data = db;
-            Diets = DietGuide.All.Select(d => new FilterChip(d, ShowResults)).ToList();
+            // The diets from the settings page are already chosen.
+            isResetting = true;
+            var diets = AppPreferences.Diets;
+            Diets = DietGuide.All.Select(d => new FilterChip(d, ShowResults) { IsOn = diets.Contains(d) }).ToList();
+            isResetting = false;
+            Meals = MealNames.Select(m => new FilterChip(m, ShowResults)).ToList();
             Cuisines = new[] { Traits.Italian, Traits.Asian, Traits.Israeli }.Select(c => new FilterChip(c, ShowResults)).ToList();
         }
 
         public List<FilterChip> Diets { get; }
+        public List<FilterChip> Meals { get; }
         public List<FilterChip> Cuisines { get; }
 
         public bool ByName => !ByPantry;
@@ -85,13 +99,13 @@ namespace ProjectAndroidRecipes.ViewModels
         public bool HasMessage => Message.Length > 0;
         public bool HasNoResults => IsReady && Results.Count == 0;
 
-        private int Minutes => (int)Math.Round(MaxMinutes / TimeStep) * TimeStep;
-        private bool HasTimeLimit => Minutes < NoTimeLimit;
-        private int FilterCount => Diets.Count(d => d.IsOn) + Cuisines.Count(c => c.IsOn) + (HasTimeLimit ? 1 : 0) + (Difficulty == null ? 0 : 1);
+        private bool HasTimeLimit => Math.Round(TimeIndex) < TimeStops.Length;
+        private int Minutes => HasTimeLimit ? TimeStops[(int)Math.Round(TimeIndex)] : int.MaxValue;
+        private int FilterCount => Diets.Count(d => d.IsOn) + Meals.Count(m => m.IsOn) + Cuisines.Count(c => c.IsOn) + (HasTimeLimit ? 1 : 0) + (Difficulty == null ? 0 : 1);
 
         public bool HasFilters => FilterCount > 0;
         public string FilterText => HasFilters ? $"סינון  ·  {FilterCount}" : "סינון";
-        public string TimeText => HasTimeLimit ? $"זמן הכנה: עד {Minutes} דקות" : "זמן הכנה: בלי הגבלה";
+        public string TimeText => HasTimeLimit ? $"זמן הכנה: עד {QuizResult.Duration(Minutes)}" : "זמן הכנה: בלי הגבלה";
         public string Placeholder => ByPantry ? "עוד מצרכים, עם פסיק ביניהם" : "חפשו מתכון או מצרך";
         public string CountText => Results.Count == 1 ? "מתכון אחד" : $"{Results.Count} מתכונים";
         public string ShowText => Results.Count switch
@@ -100,6 +114,8 @@ namespace ProjectAndroidRecipes.ViewModels
             1 => "הצגת מתכון אחד",
             var count => $"הצגת {count} מתכונים"
         };
+        public bool HasAvoided => avoided.Count > 0;
+        public string AvoidedText => $"לפי ההגדרות, מוסתרים מתכונים עם: {string.Join(", ", avoided)}";
         public string EmptyText => ByPantry && pantry.Count == 0 && TypedIngredients().Count == 0
             ? "המזווה שלכם ריק. הוסיפו אליו מצרכים, או הקלידו כאן מה יש בבית"
             : HasFilters ? "לא נמצאו מתכונים שמתאימים לסינון" : "לא נמצאו מתכונים. נסו מילה אחרת";
@@ -108,10 +124,17 @@ namespace ProjectAndroidRecipes.ViewModels
         partial void OnByPantryChanged(bool value) => ShowResults();
         partial void OnDifficultyChanged(RecipeDifficulty? value) => ShowResults();
 
-        partial void OnMaxMinutesChanged(double oldValue, double newValue)
+        partial void OnTimeIndexChanged(double oldValue, double newValue)
         {
-            // The slider reports every pixel, the results only change every few minutes.
-            if (Math.Round(oldValue / TimeStep) != Math.Round(newValue / TimeStep)) ShowResults();
+            // The slider reports every pixel, the results only change from one place to the next.
+            if (Math.Round(oldValue) != Math.Round(newValue)) ShowResults();
+        }
+
+        public void ApplyQueryAttributes(IDictionary<string, object> query)
+        {
+            if (query.TryGetValue(MealKey, out var meal)) foreach (var chip in Meals.Where(m => m.Name.Equals(meal))) chip.IsOn = true;
+            if (query.TryGetValue(DietKey, out var diet)) foreach (var chip in Diets.Where(d => d.Name.Equals(diet))) chip.IsOn = true;
+            if (query.ContainsKey(PantryKey)) ByPantry = true;
         }
 
         // Runs every time the page appears, because the pantry and the recipes change on other pages.
@@ -121,6 +144,9 @@ namespace ProjectAndroidRecipes.ViewModels
             if (IsLoading) return;
             Message = string.Empty;
             IsLoading = true;
+            avoided = AppPreferences.AvoidedIngredients;
+            OnPropertyChanged(nameof(HasAvoided));
+            OnPropertyChanged(nameof(AvoidedText));
             try
             {
                 var saved = data.GetRecipesAsync(GlobalConst.CollectionRecipes);
@@ -158,8 +184,8 @@ namespace ProjectAndroidRecipes.ViewModels
         private void Reset()
         {
             isResetting = true;
-            foreach (var chip in Diets.Concat(Cuisines)) chip.IsOn = false;
-            MaxMinutes = NoTimeLimit;
+            foreach (var chip in Diets.Concat(Meals).Concat(Cuisines)) chip.IsOn = false;
+            TimeIndex = NoTimeLimit;
             Difficulty = null;
             isResetting = false;
             ShowResults();
@@ -170,7 +196,7 @@ namespace ProjectAndroidRecipes.ViewModels
             new ShellNavigationQueryParameters { [RecipeVm.RecipeKey] = recipe });
 
         [RelayCommand]
-        private Task OpenPantry() => PageNavigation.GoToAsync("PantryPage");
+        private Task OpenPantry() => PageNavigation.OpenAsync(PageNavigation.Pantry);
 
         private Entry CreateEntry(Recipe recipe) => new(
             recipe,
@@ -199,12 +225,15 @@ namespace ProjectAndroidRecipes.ViewModels
 
         private static (string, string) Key(RecipeListRow row) => (row.Recipe.Id, row.Note);
 
-        // Every chosen diet has to fit, but one of the chosen cuisines is enough.
+        // Every chosen diet has to fit, but one of the chosen meals and one of the chosen cuisines are enough.
         private bool FitsFilters(Entry entry)
         {
+            var meals = Meals.Where(m => m.IsOn).Select(m => m.Name).ToList();
             var cuisines = Cuisines.Where(c => c.IsOn).Select(c => c.Name).ToList();
-            return Diets.Where(d => d.IsOn).All(d => entry.Diets.Contains(d.Name))
-                && (cuisines.Count == 0 || cuisines.Any(c => entry.Recipe.Category == c || entry.Traits.Contains(c)))
+            return !avoided.Any(a => (entry.Recipe.Ingredients ?? []).Any(i => ShoppingCatalog.Contains(i.Name, a)))
+                && Diets.Where(d => d.IsOn).All(d => entry.Diets.Contains(d.Name))
+                && (meals.Count == 0 || meals.Any(m => entry.Recipe.HasCategory(m) || m == Dessert && entry.Traits.Contains(Traits.Sweet)))
+                && (cuisines.Count == 0 || cuisines.Any(c => entry.Recipe.HasCategory(c) || entry.Traits.Contains(c)))
                 && (Difficulty == null || entry.Recipe.Difficulty == Difficulty)
                 && (!HasTimeLimit || entry.Recipe.PreparationTimeMinutes > 0 && entry.Recipe.PreparationTimeMinutes <= Minutes);
         }
@@ -213,7 +242,7 @@ namespace ProjectAndroidRecipes.ViewModels
         private IEnumerable<RecipeListRow> FindByName(IEnumerable<Entry> entries) => entries
             .Select(e => (Entry: e, InTitle: ShoppingCatalog.Contains(e.Recipe.Title, SearchText)))
             .Where(m => m.InTitle || ShoppingCatalog.Contains(
-                string.Join(' ', (m.Entry.Recipe.Ingredients ?? []).Select(i => i.Name).Append(m.Entry.Recipe.Title).Append(m.Entry.Recipe.Category)), SearchText))
+                string.Join(' ', (m.Entry.Recipe.Ingredients ?? []).Select(i => i.Name).Append(m.Entry.Recipe.Title).Append(m.Entry.Recipe.Category).Concat(m.Entry.Recipe.Categories ?? [])), SearchText))
             .OrderByDescending(m => m.InTitle)
             .Select(m => new RecipeListRow(m.Entry.Result, string.Empty, false));
 

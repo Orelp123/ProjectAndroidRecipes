@@ -9,4 +9,11 @@ public partial class RegisterPage : ContentPage
         InitializeComponent();
         BindingContext = vm;
     }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        // On top of another page there is already an arrow in the bar.
+        BackArrow.IsVisible = !PageNavigation.IsPushed;
+    }
 }

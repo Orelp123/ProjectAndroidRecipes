@@ -10,7 +10,7 @@
     <ScrollView>
             <VerticalStackLayout Padding="20,4,20,40" Spacing="24">
                 <!-- חץ חזרה -->
-                <Button Style="{StaticResource BackButton}" />
+                <Button x:Name="BackArrow" Command="{Binding GoBackCommand}" Style="{StaticResource BackButton}" />
                 <!-- כותרת -->
                 <VerticalStackLayout HorizontalOptions="Center" Spacing="8">
                     <Border
@@ -23,7 +23,7 @@
                         <Image Source="app_logo.png" WidthRequest="60" HeightRequest="60" />
                     </Border>
                     <Label Text="התחברות" Style="{StaticResource LargeTitle}" HorizontalOptions="Center" />
-                    <Label Text="ברוכים השבים, נעים לראות אותך שוב" Style="{StaticResource PageSubtitle}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                    <Label Text="ברוכים השבים, נעים לראות אתכם שוב" Style="{StaticResource PageSubtitle}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
                 </VerticalStackLayout>
                 <!-- שם משתמש וסיסמה -->
                 <VerticalStackLayout Spacing="8">
@@ -31,12 +31,12 @@
                         <VerticalStackLayout>
                             <VerticalStackLayout Padding="16,10,16,2">
                                 <Label Text="שם משתמש" Style="{StaticResource FieldLabel}" />
-                                <Entry x:Name="UsernameEntry" Text="{Binding UserName}" Placeholder="הקלד שם משתמש או אימייל" Style="{StaticResource FieldEntry}" />
+                                <Entry x:Name="UsernameEntry" Text="{Binding UserName}" Placeholder="שם משתמש או אימייל" ReturnType="Next" Style="{StaticResource FieldEntry}" />
                             </VerticalStackLayout>
                             <BoxView Style="{StaticResource Separator}" />
                             <VerticalStackLayout Padding="16,10,16,2">
                                 <Label Text="סיסמה" Style="{StaticResource FieldLabel}" />
-                                <Entry x:Name="PasswordEntry" Text="{Binding Password}" Placeholder="הקלד סיסמה" IsPassword="True" Style="{StaticResource FieldEntry}">
+                                <Entry x:Name="PasswordEntry" Text="{Binding Password}" Placeholder="הסיסמה שלכם" ReturnType="Go" ReturnCommand="{Binding LoginCommand}" IsPassword="True" Style="{StaticResource FieldEntry}">
                                     <Entry.Triggers>
                                         <DataTrigger
                                             TargetType="Entry"
@@ -49,25 +49,25 @@
                             </VerticalStackLayout>
                             <BoxView Style="{StaticResource Separator}" />
                             <Grid ColumnDefinitions="*,Auto" Padding="16,4" MinimumHeightRequest="54">
-                                <Label Text="הצג סיסמה" Style="{StaticResource RowTitle}" />
-                                <Switch x:Name="ShowPassword" Grid.Column="1" VerticalOptions="Center" SemanticProperties.Description="הצג סיסמה" />
+                                <Label Text="הצגת הסיסמה" Style="{StaticResource RowTitle}" />
+                                <Switch x:Name="ShowPassword" Grid.Column="1" VerticalOptions="Center" SemanticProperties.Description="הצגת הסיסמה" />
                             </Grid>
                         </VerticalStackLayout>
                     </Border>
                     <!-- הודעת שגיאה -->
                     <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding HasError}" />
                     <!-- קישור שכחת סיסמה -->
-                    <Button Text="שכחת סיסמה?" Command="{Binding GoToForgotPasswordCommand}" Style="{StaticResource LinkButton}" FontSize="15" HorizontalOptions="Start" />
+                    <Button Text="שכחתם סיסמה?" Command="{Binding GoToForgotPasswordCommand}" Style="{StaticResource LinkButton}" FontSize="15" HorizontalOptions="Start" />
                 </VerticalStackLayout>
                 <!-- התחבר / נקה -->
                 <Grid ColumnDefinitions="2*,*" ColumnSpacing="12">
-                    <Button Grid.Column="0" Text="התחבר" Command="{Binding LoginCommand}" Style="{StaticResource PrimaryButton}" />
-                    <Button Grid.Column="1" Text="נקה" Command="{Binding ClearCommand}" Style="{StaticResource OutlineButton}" />
+                    <Button Grid.Column="0" Text="התחברות" Command="{Binding LoginCommand}" Style="{StaticResource PrimaryButton}" />
+                    <Button Grid.Column="1" Text="ניקוי" Command="{Binding ClearCommand}" Style="{StaticResource OutlineButton}" />
                 </Grid>
                 <!-- אין לך משתמש -->
                 <HorizontalStackLayout HorizontalOptions="Center">
-                    <Label Text="אין לך משתמש?" Style="{StaticResource RowDetail}" VerticalOptions="Center" />
-                    <Button Text="לחץ כאן להרשמה" Command="{Binding GoToRegisterCommand}" Style="{StaticResource LinkButton}" FontSize="15" FontAttributes="Bold" />
+                    <Label Text="אין לכם חשבון?" Style="{StaticResource RowDetail}" VerticalOptions="Center" />
+                    <Button Text="להרשמה" Command="{Binding GoToRegisterCommand}" Style="{StaticResource LinkButton}" FontSize="15" FontAttributes="Bold" />
                 </HorizontalStackLayout>
             </VerticalStackLayout>
     </ScrollView>

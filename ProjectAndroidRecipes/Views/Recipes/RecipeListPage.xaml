@@ -23,6 +23,7 @@
                         <Label Text="{Binding CountText}" IsVisible="{Binding IsReady}" Style="{StaticResource PageSubtitle}" />
                     </VerticalStackLayout>
                     <Button Text="הוספת מתכונים" Command="{Binding AddRecipesCommand}" IsVisible="{Binding IsCollection}" Style="{StaticResource PrimaryButton}" />
+                    <Button Text="מתכון חדש" Command="{Binding WriteRecipeCommand}" IsVisible="{Binding IsMine}" Style="{StaticResource PrimaryButton}" />
                     <Label Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" Style="{StaticResource BodyText}" />
                 <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" Color="{StaticResource Primary}" SemanticProperties.Description="טוען" />
                 <VerticalStackLayout Spacing="12" IsVisible="{Binding HasMessage}">

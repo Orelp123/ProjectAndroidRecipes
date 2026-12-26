@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using ProjectAndroidRecipes.Helpers;
 using ProjectAndroidRecipes.Models;
 using ProjectAndroidRecipes.Services;
+using ProjectAndroidRecipes.Views;
 
 namespace ProjectAndroidRecipes.ViewModels
 {
@@ -30,6 +31,8 @@ namespace ProjectAndroidRecipes.ViewModels
         [ObservableProperty]
         private bool _isCollection;
         [ObservableProperty]
+        private bool _isMine;
+        [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(CountText), nameof(IsEmpty))]
         private ObservableCollection<RecipeListRow> _rows = [];
         [ObservableProperty]
@@ -51,15 +54,16 @@ namespace ProjectAndroidRecipes.ViewModels
             kind = (RecipeListKind)value;
             collection = query.TryGetValue(CollectionKey, out var opened) ? opened as RecipeCollection : null;
             IsCollection = collection != null;
+            IsMine = kind == RecipeListKind.Published;
             Title = kind switch
             {
-                RecipeListKind.Published => "מתכונים שפרסמתי",
+                RecipeListKind.Published => "המתכונים שלי",
                 RecipeListKind.Cooked => "מתכונים שבישלתי",
                 _ => collection?.Name ?? string.Empty
             };
             EmptyText = kind switch
             {
-                RecipeListKind.Published => "עדיין לא פרסמתם מתכון. מוסיפים אחד דרך \"הוספה ועריכת מתכון\" בתפריט",
+                RecipeListKind.Published => "עדיין לא הוספתם מתכון. כאן יופיעו גם הטיוטות",
                 RecipeListKind.Cooked => "בישלתם משהו? פתחו את המתכון והקישו על \"בישלתי את זה\"",
                 _ => "בחרו מתכונים לאוסף, ואפשר לשנות מתי שרוצים"
             };
@@ -95,7 +99,7 @@ namespace ProjectAndroidRecipes.ViewModels
                 string id = session.UserId;
                 return saved.Where(r => id.Length > 0 && r.AuthorId == id)
                     .OrderByDescending(r => r.CreatedAtUtc)
-                    .Select(r => new RecipeListRow(new QuizResult(r, OpenRecipeCommand), StatusName(r.Status), false));
+                    .Select(r => new RecipeListRow(new QuizResult(r, OpenRecipeCommand), StatusName(r), false));
             }
 
             var byId = saved.ToDictionary(r => r.Id, r => new QuizResult(r, OpenRecipeCommand));
@@ -110,8 +114,14 @@ namespace ProjectAndroidRecipes.ViewModels
         }
 
         [RelayCommand]
-        private Task OpenRecipe(QuizResult recipe) => Shell.Current.GoToAsync("RecipePage",
-            new ShellNavigationQueryParameters { [RecipeVm.RecipeKey] = recipe });
+        private Task OpenRecipe(QuizResult recipe) =>
+            // A recipe that isn't finished opens in the form, to go on writing it.
+            kind == RecipeListKind.Published && recipe.Source.Status is RecipeStatus.Draft or RecipeStatus.Rejected
+                ? PageNavigation.OpenAsync(PageNavigation.Editor, new ShellNavigationQueryParameters { [RecipeEditingVm.RecipeKey] = recipe.Source })
+                : Shell.Current.GoToAsync("RecipePage", new ShellNavigationQueryParameters { [RecipeVm.RecipeKey] = recipe });
+
+        [RelayCommand]
+        private Task WriteRecipe() => PageNavigation.OpenAsync(PageNavigation.Editor);
 
         // No warning, because the recipe itself stays and can be added again.
         [RelayCommand]
@@ -184,11 +194,12 @@ namespace ProjectAndroidRecipes.ViewModels
         [RelayCommand]
         private Task Close() => Shell.Current.GoToAsync("..");
 
-        private static string StatusName(RecipeStatus status) => status switch
+        private static string StatusName(Recipe recipe) => recipe.Status switch
         {
-            RecipeStatus.Draft => "טיוטה",
+            RecipeStatus.Draft => "טיוטה, לחיצה ממשיכה לערוך",
             RecipeStatus.PendingApproval => "ממתין לאישור",
-            RecipeStatus.Rejected => "לא אושר",
+            RecipeStatus.Rejected => string.IsNullOrWhiteSpace(recipe.RejectionReason) ? "לא אושר" : $"לא אושר: {recipe.RejectionReason}",
+            RecipeStatus.Hidden => "הוסתר על ידי ההנהלה",
             _ => string.Empty
         };
     }

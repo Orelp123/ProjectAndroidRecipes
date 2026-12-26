@@ -6,7 +6,7 @@ using ProjectAndroidRecipes.Services;
 
 namespace ProjectAndroidRecipes.ViewModels
 {
-    public enum QuizStage { Asking, Searching, Results, Recipe }
+    public enum QuizStage { Asking, Searching, Results }
 
     public partial class RecipeQuizVm : ObservableObject
     {
@@ -17,7 +17,7 @@ namespace ProjectAndroidRecipes.ViewModels
         private readonly List<QuizAnswer> answers = [];
 
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(IsAsking), nameof(IsSearching), nameof(IsResults), nameof(IsRecipe), nameof(ShowBowls), nameof(ProgressText))]
+        [NotifyPropertyChangedFor(nameof(IsAsking), nameof(IsSearching), nameof(IsResults), nameof(ProgressText))]
         private QuizStage _stage = QuizStage.Asking;
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(ProgressText))]
@@ -28,8 +28,6 @@ namespace ProjectAndroidRecipes.ViewModels
         private QuizResult? _bestResult;
         [ObservableProperty]
         private List<QuizResult> _otherResults = [];
-        [ObservableProperty]
-        private QuizResult? _openedRecipe;
         [ObservableProperty]
         private bool _savedRecipesFailed;
 
@@ -45,12 +43,9 @@ namespace ProjectAndroidRecipes.ViewModels
         public bool IsAsking => Stage == QuizStage.Asking;
         public bool IsSearching => Stage == QuizStage.Searching;
         public bool IsResults => Stage == QuizStage.Results;
-        public bool IsRecipe => Stage == QuizStage.Recipe;
-        public bool ShowBowls => Stage != QuizStage.Recipe;
         public string ProgressText => Stage switch
         {
             QuizStage.Asking => $"שאלה {answers.Count + 1} מתוך {RecipeMatcher.Questions.Count}",
-            QuizStage.Recipe => string.Empty,
             _ => "התשובות שלכם"
         };
 
@@ -74,11 +69,6 @@ namespace ProjectAndroidRecipes.ViewModels
         {
             if (ChooseCommand.IsRunning) return true;
 
-            if (Stage == QuizStage.Recipe)
-            {
-                Stage = QuizStage.Results;
-                return true;
-            }
             if (answers.Count == 0) return false;
 
             answers.RemoveAt(answers.Count - 1);
@@ -105,11 +95,8 @@ namespace ProjectAndroidRecipes.ViewModels
         }
 
         [RelayCommand]
-        private void OpenRecipe(QuizResult result)
-        {
-            OpenedRecipe = result;
-            Stage = QuizStage.Recipe;
-        }
+        private Task OpenRecipe(QuizResult result) => Shell.Current.GoToAsync("RecipePage",
+            new ShellNavigationQueryParameters { [RecipeVm.RecipeKey] = result });
 
         private void ShowQuestion()
         {

@@ -9,4 +9,10 @@ public partial class AdminRecipesPage : ContentPage
         InitializeComponent();
         BindingContext = vm;
     }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        ((AdminRecipesVm)BindingContext).LoadCommand.Execute(null);
+    }
 }

@@ -3,6 +3,8 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="ProjectAndroidRecipes.Views.HelpAboutPage"
+    xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
+    x:DataType="vm:HelpAboutVm"
     Title=""
     FlowDirection="RightToLeft">
     <ScrollView>
@@ -14,36 +16,46 @@
             <Border Style="{StaticResource SearchBorder}">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                     <Image Source="ic_search_gray.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
-                    <Entry Grid.Column="1" Placeholder="חיפוש בעזרה" Style="{StaticResource FieldEntry}" />
+                    <Entry Grid.Column="1" Text="{Binding SearchText}" ReturnType="Search" ClearButtonVisibility="WhileEditing" Placeholder="חיפוש בעזרה" Style="{StaticResource FieldEntry}" />
                 </Grid>
             </Border>
             <VerticalStackLayout Spacing="8">
                 <Label Text="שאלות נפוצות" Style="{StaticResource GroupHeader}" />
-                <Border Style="{StaticResource GroupCard}">
-                    <VerticalStackLayout>
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,10" MinimumHeightRequest="54">
-                            <Border Style="{StaticResource IconTile}" BackgroundColor="{StaticResource TileOrange}">
-                                <Image Source="ic_bookmark_white.png" />
+                <Label Text="לא נמצאה תשובה. אפשר לשלוח לנו הודעה כאן למטה" IsVisible="{Binding HasNoItems}" Style="{StaticResource HintLabel}" />
+                <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Items}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:HelpItem">
+                            <Border Style="{StaticResource GroupCard}" Padding="16,14" SemanticProperties.Hint="פותח או סוגר את התשובה">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding ToggleCommand}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+                                    <Label Text="{Binding Question}" Style="{StaticResource RowTitle}" />
+                                    <Image Grid.Column="1" Style="{StaticResource Chevron}">
+                                        <Image.Triggers>
+                                            <DataTrigger TargetType="Image" Binding="{Binding IsOpen}" Value="True">
+                                                <Setter Property="Rotation" Value="-90" />
+                                            </DataTrigger>
+                                        </Image.Triggers>
+                                    </Image>
+                                    <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Answer}" IsVisible="{Binding IsOpen}" Style="{StaticResource BodyText}" Margin="0,8,0,0" />
+                                </Grid>
                             </Border>
-                            <Label Grid.Column="1" Text="איך שומרים מתכון?" Style="{StaticResource RowTitle}" />
-                            <Image Grid.Column="2" Style="{StaticResource Chevron}" />
-                        </Grid>
-                        <BoxView Style="{StaticResource Separator}" Margin="60,0,0,0" />
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,10" MinimumHeightRequest="54">
-                            <Border Style="{StaticResource IconTile}" BackgroundColor="{StaticResource TileBlue}">
-                                <Image Source="ic_help_white.png" />
-                            </Border>
-                            <Label Grid.Column="1" Text="איך יוצרים רשימת קניות?" Style="{StaticResource RowTitle}" />
-                            <Image Grid.Column="2" Style="{StaticResource Chevron}" />
-                        </Grid>
-                    </VerticalStackLayout>
-                </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
             </VerticalStackLayout>
             <VerticalStackLayout Spacing="8">
                 <Label Text="יצירת קשר" Style="{StaticResource GroupHeader}" />
-                <Button Text="שליחת הודעה לתמיכה" Style="{StaticResource SecondaryButton}" />
+                <Button Text="שליחת הודעה לתמיכה" Command="{Binding ContactCommand}" Style="{StaticResource SecondaryButton}" />
             </VerticalStackLayout>
-            <Label Text="תנאי שימוש  ·  מדיניות פרטיות" Style="{StaticResource GroupFooter}" HorizontalTextAlignment="Center" />
+            <VerticalStackLayout Spacing="4">
+                <HorizontalStackLayout HorizontalOptions="Center">
+                    <Button Text="תנאי שימוש" Command="{Binding ShowTermsCommand}" Style="{StaticResource LinkButton}" FontSize="15" />
+                    <Button Text="מדיניות פרטיות" Command="{Binding ShowPrivacyCommand}" Style="{StaticResource LinkButton}" FontSize="15" />
+                </HorizontalStackLayout>
+                <Label Text="{Binding VersionText}" Style="{StaticResource GroupFooter}" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

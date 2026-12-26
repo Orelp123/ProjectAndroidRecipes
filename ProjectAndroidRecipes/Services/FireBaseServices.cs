@@ -9,6 +9,9 @@ namespace ProjectAndroidRecipes.Services
     {
         private readonly FirebaseClient _firebaseClient;
 
+        // Grows when a recipe is added, changed or deleted, so open pages know to load again.
+        public int RecipesVersion { get; private set; }
+
         public FireBaseServices()
         {
             _firebaseClient = new FirebaseClient(GlobalConst.FirebaseDatabaseUrl);
@@ -36,16 +39,49 @@ namespace ProjectAndroidRecipes.Services
             {
                 var result = await _firebaseClient.Child(cName).PostAsync(obj);
                 obj.Id = result.Key;
-                await _firebaseClient.Child(cName).Child(obj.Id).PutAsync(obj);
-                return true;
+                RecipesVersion++;
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error saving to Firebase: {ex.Message}");
                 return false;
             }
+            // The recipe is already saved. The id is read from its key, so failing here must not
+            // report an error, or people would save the same recipe twice.
+            await UpdateFieldsAsync(cName, obj.Id, new { obj.Id });
+            return true;
         }
 
+        public async Task<bool> UpdateRecipeAsync(string id, object fields)
+        {
+            if (!await UpdateFieldsAsync(GlobalConst.CollectionRecipes, id, fields)) return false;
+            RecipesVersion++;
+            return true;
+        }
+
+        public async Task<bool> DeleteRecipeAsync(string id)
+        {
+            if (!await DeleteItemAsync(GlobalConst.CollectionRecipes, id)) return false;
+            RecipesVersion++;
+            return true;
+        }
+
+        // Reads the saved number first, so a recipe that was deleted isn't created again.
+        public async Task AddViewAsync(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return;
+            try
+            {
+                var recipe = _firebaseClient.Child(GlobalConst.CollectionRecipes).Child(id);
+                if (await recipe.Child(nameof(Recipe.Title)).OnceSingleAsync<string>() == null) return;
+                int? views = await recipe.Child(nameof(Recipe.ViewCount)).OnceSingleAsync<int?>();
+                await recipe.PatchAsync(new { ViewCount = (views ?? 0) + 1 });
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error counting a view: {ex.Message}");
+            }
+        }
 
         // Throws if the database can't be reached, so an error isn't shown as an empty list.
         public async Task<List<ShoppingListItem>> GetShoppingItemsAsync(string cName)
@@ -195,6 +231,31 @@ namespace ProjectAndroidRecipes.Services
         public async Task<List<ContentReport>> GetReportsAsync(string cName)
         {
             var allItems = await _firebaseClient.Child(cName).OnceAsync<ContentReport>();
+            return allItems.Select(e =>
+            {
+                e.Object.Id = e.Key;
+                return e.Object;
+            }).ToList();
+        }
+
+        public async Task<bool> SaveReportAsync(ContentReport obj)
+        {
+            try
+            {
+                obj.Id = (await _firebaseClient.Child(GlobalConst.CollectionContentReport).PostAsync(obj)).Key;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error saving to Firebase: {ex.Message}");
+                return false;
+            }
+        }
+
+        // Throws if the database can't be reached.
+        public async Task<List<Notification>> GetNotificationsAsync(string cName)
+        {
+            var allItems = await _firebaseClient.Child(cName).OnceAsync<Notification>();
             return allItems.Select(e =>
             {
                 e.Object.Id = e.Key;

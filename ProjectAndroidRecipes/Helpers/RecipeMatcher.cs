@@ -90,10 +90,9 @@ public static class RecipeMatcher
             .ToList();
     }
 
-    // Recipes waiting for approval are included because nothing in the app approves them yet.
+    // Only recipes that were approved on the recipe management page.
     public static bool CanShow(Recipe recipe) =>
-        recipe.Status is RecipeStatus.Published or RecipeStatus.PendingApproval &&
-        !string.IsNullOrWhiteSpace(recipe.Title);
+        recipe.Status == RecipeStatus.Published && !string.IsNullOrWhiteSpace(recipe.Title);
 
     private static int Score(HashSet<string> traits, Dictionary<string, int> weights)
     {
@@ -119,10 +118,10 @@ public static class RecipeMatcher
         if (recipe.Tags is { Count: > 0 }) return traits;
 
         string title = recipe.Title;
-        if (recipe.Category == "קינוחים" || HasAny(title, "עוגה", "עוגת", "עוגיות", "שוקולד", "גלידה", "קינוח")) traits.Add(Traits.Sweet);
-        if (recipe.Category == Traits.Italian || HasAny(title, "פסטה", "ספגטי", "פיצה", "ריזוטו", "לזניה")) traits.Add(Traits.Italian);
-        if (recipe.Category == Traits.Asian || HasAny(title, "נודלס", "מוקפץ", "סושי", "קארי", "ראמן")) traits.Add(Traits.Asian);
-        if (recipe.Category == Traits.Israeli || HasAny(title, "שקשוקה", "חומוס", "פלאפל", "סביח")) traits.Add(Traits.Israeli);
+        if (recipe.HasCategory("קינוחים") || HasAny(title, "עוגה", "עוגת", "עוגיות", "שוקולד", "גלידה", "קינוח")) traits.Add(Traits.Sweet);
+        if (recipe.HasCategory(Traits.Italian) || HasAny(title, "פסטה", "ספגטי", "פיצה", "ריזוטו", "לזניה")) traits.Add(Traits.Italian);
+        if (recipe.HasCategory(Traits.Asian) || HasAny(title, "נודלס", "מוקפץ", "סושי", "קארי", "ראמן")) traits.Add(Traits.Asian);
+        if (recipe.HasCategory(Traits.Israeli) || HasAny(title, "שקשוקה", "חומוס", "פלאפל", "סביח")) traits.Add(Traits.Israeli);
         if (HasAny(title, "סלט")) traits.Add(Traits.Light);
         if (HasAny(title, "מרק", "תבשיל", "חמין", "קדירה", "פשטידה")) traits.Add(Traits.Cozy);
         if (HasAny(title, "חריף", "צ'ילי", "חריימה")) traits.Add(Traits.Bold);

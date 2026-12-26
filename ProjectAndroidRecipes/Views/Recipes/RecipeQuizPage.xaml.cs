@@ -23,10 +23,9 @@ public partial class RecipeQuizPage : ContentPage
         {
             await Reveal(QuestionPanel, vm.QuestionText);
         }
-        else if (e.PropertyName == nameof(RecipeQuizVm.Stage) && vm.Stage is QuizStage.Results or QuizStage.Recipe)
+        else if (e.PropertyName == nameof(RecipeQuizVm.Stage) && vm.Stage == QuizStage.Results)
         {
-            bool isRecipe = vm.Stage == QuizStage.Recipe;
-            await Reveal(isRecipe ? RecipePanel : ResultsPanel, isRecipe ? vm.OpenedRecipe?.Title : "מצאנו לכם משהו");
+            await Reveal(ResultsPanel, "מצאנו לכם משהו");
         }
     }
 

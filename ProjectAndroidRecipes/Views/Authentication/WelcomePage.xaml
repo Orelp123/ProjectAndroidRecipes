@@ -33,59 +33,27 @@
                 <VerticalStackLayout Spacing="12">
                     <Label Text="המלצות למתכונים" Style="{StaticResource SectionTitle}" Margin="20,0" />
                     <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
-                        <HorizontalStackLayout Spacing="12" Padding="20,0">
-                            <!-- כרטיס 1 -->
-                            <Border WidthRequest="176" Style="{StaticResource RecipeCard}">
-                                <Grid RowDefinitions="140,*">
-                                    <Grid Background="{StaticResource DishRed}">
-                                        <Label Text="🍝" FontSize="64" HorizontalOptions="Center" VerticalOptions="Center" />
-                                        <Button Command="{Binding GoToLoginCommand}" Style="{StaticResource PlusButton}" />
-                                    </Grid>
-                                    <VerticalStackLayout Grid.Row="1" Padding="14,12,14,14" Spacing="4">
-                                        <Label Text="פסטה ברוטב עגבניות" Style="{StaticResource CardTitle}" />
-                                        <Label Text="25 דקות" Style="{StaticResource CardTime}" />
-                                    </VerticalStackLayout>
-                                </Grid>
-                            </Border>
-                            <!-- כרטיס 2 -->
-                            <Border WidthRequest="176" Style="{StaticResource RecipeCard}">
-                                <Grid RowDefinitions="140,*">
-                                    <Grid Background="{StaticResource DishWarm}">
-                                        <Label Text="🍳" FontSize="64" HorizontalOptions="Center" VerticalOptions="Center" />
-                                        <Button Command="{Binding GoToLoginCommand}" Style="{StaticResource PlusButton}" />
-                                    </Grid>
-                                    <VerticalStackLayout Grid.Row="1" Padding="14,12,14,14" Spacing="4">
-                                        <Label Text="שקשוקה קלאסית" Style="{StaticResource CardTitle}" />
-                                        <Label Text="20 דקות" Style="{StaticResource CardTime}" />
-                                    </VerticalStackLayout>
-                                </Grid>
-                            </Border>
-                            <!-- כרטיס 3 -->
-                            <Border WidthRequest="176" Style="{StaticResource RecipeCard}">
-                                <Grid RowDefinitions="140,*">
-                                    <Grid Background="{StaticResource DishCocoa}">
-                                        <Label Text="🍰" FontSize="64" HorizontalOptions="Center" VerticalOptions="Center" />
-                                        <Button Command="{Binding GoToLoginCommand}" Style="{StaticResource PlusButton}" />
-                                    </Grid>
-                                    <VerticalStackLayout Grid.Row="1" Padding="14,12,14,14" Spacing="4">
-                                        <Label Text="עוגת שוקולד" Style="{StaticResource CardTitle}" />
-                                        <Label Text="50 דקות" Style="{StaticResource CardTime}" />
-                                    </VerticalStackLayout>
-                                </Grid>
-                            </Border>
-                            <!-- כרטיס 4 -->
-                            <Border WidthRequest="176" Style="{StaticResource RecipeCard}">
-                                <Grid RowDefinitions="140,*">
-                                    <Grid Background="{StaticResource DishGreen}">
-                                        <Label Text="🥗" FontSize="64" HorizontalOptions="Center" VerticalOptions="Center" />
-                                        <Button Command="{Binding GoToLoginCommand}" Style="{StaticResource PlusButton}" />
-                                    </Grid>
-                                    <VerticalStackLayout Grid.Row="1" Padding="14,12,14,14" Spacing="4">
-                                        <Label Text="סלט יווני" Style="{StaticResource CardTitle}" />
-                                        <Label Text="10 דקות" Style="{StaticResource CardTime}" />
-                                    </VerticalStackLayout>
-                                </Grid>
-                            </Border>
+                        <HorizontalStackLayout Spacing="12" Padding="20,0" BindableLayout.ItemsSource="{Binding Recipes}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:QuizResult">
+                                    <Border WidthRequest="176" Style="{StaticResource RecipeCard}" SemanticProperties.Description="{Binding Title}" SemanticProperties.Hint="פותח את המתכון">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding OpenCommand}" CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                        <Grid RowDefinitions="140,*">
+                                            <Grid Background="{Binding Background}">
+                                                <Label Text="{Binding Emoji}" FontSize="64" FontAutoScalingEnabled="False" IsVisible="{Binding HasNoPhoto}" HorizontalOptions="Center" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                                                <Image Source="{Binding Photo}" Aspect="AspectFill" />
+                                                <Button Command="{Binding Source={RelativeSource AncestorType={x:Type vm:WelcomeVm}}, Path=SaveCommand, x:DataType=vm:WelcomeVm}" CommandParameter="{Binding .}" Style="{StaticResource PlusButton}" SemanticProperties.Description="{Binding SaveText}" />
+                                            </Grid>
+                                            <VerticalStackLayout Grid.Row="1" Padding="14,12,14,14" Spacing="4">
+                                                <Label Text="{Binding Title}" Style="{StaticResource CardTitle}" />
+                                                <Label Text="{Binding Time}" Style="{StaticResource CardTime}" />
+                                            </VerticalStackLayout>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
                         </HorizontalStackLayout>
                     </ScrollView>
                 </VerticalStackLayout>

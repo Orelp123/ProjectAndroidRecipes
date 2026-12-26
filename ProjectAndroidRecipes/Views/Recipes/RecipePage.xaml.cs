@@ -9,4 +9,10 @@ public partial class RecipePage : ContentPage
         InitializeComponent();
         BindingContext = vm;
     }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        ((RecipeVm)BindingContext).LoadMarksCommand.Execute(null);
+    }
 }

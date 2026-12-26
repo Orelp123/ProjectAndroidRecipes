@@ -27,14 +27,21 @@ namespace ProjectAndroidRecipes.Services
             Preferences.Default.Remove(NameKey);
         }
 
-        // Returns null when nobody is logged in, or when the account was blocked or deleted.
+        public async Task AskSignOutAsync()
+        {
+            if (!await Shell.Current.DisplayAlertAsync("להתנתק?", "כדי לחזור לאוספים ולמתכונים שלכם צריך להתחבר שוב", "התנתקות", "ביטול")) return;
+            SignOut();
+            await PageNavigation.GoToAsync("WelcomePage");
+        }
+
+        // Returns null when nobody is logged in, or when the account was blocked, suspended or deleted.
         // Throws if the database can't be reached.
         public async Task<User?> LoadUserAsync()
         {
             string id = UserId;
             if (id.Length == 0) return null;
             var user = await data.GetUserAsync(GlobalConst.CollectionUsers, id);
-            if (user != null && user.Status != UserStatus.Blocked) return user;
+            if (user != null && user.CurrentStatus() == UserStatus.Active) return user;
             SignOut();
             return null;
         }
@@ -62,7 +69,7 @@ namespace ProjectAndroidRecipes.Services
         {
             if (IsSignedIn) return true;
             if (await Shell.Current.DisplayAlertAsync("צריך להתחבר", reason, "התחברות", "ביטול"))
-                await PageNavigation.GoToAsync("LoginPage");
+                await PageNavigation.OpenAsync(PageNavigation.SignIn);
             return false;
         }
     }

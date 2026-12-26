@@ -51,7 +51,7 @@
                                 <BoxView Style="{StaticResource Separator}" Margin="0" />
                                 <VerticalStackLayout>
                                     <Label Text="כמה מילים עליכם" Style="{StaticResource FieldLabel}" />
-                                    <Editor Text="{Binding EditedBio}" Placeholder="למשל: מכורים לפסטה" MaxLength="140" MinimumHeightRequest="76" />
+                                    <Editor Text="{Binding EditedBio}" Placeholder="למשל: מכורים לפסטה" MaxLength="140" AutoSize="TextChanges" MinimumHeightRequest="76" />
                                 </VerticalStackLayout>
                                 <Grid ColumnDefinitions="2*,*" ColumnSpacing="12">
                                     <Button Text="שמירה" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}" />
@@ -69,7 +69,7 @@
                                 <Border Style="{StaticResource IconTile}" BackgroundColor="{StaticResource TileOrange}">
                                     <Image Source="ic_book_white.png" />
                                 </Border>
-                                <Label Grid.Column="1" Text="מתכונים שפרסמתי" Style="{StaticResource RowTitle}" />
+                                <Label Grid.Column="1" Text="המתכונים שלי" Style="{StaticResource RowTitle}" />
                                 <Label Grid.Column="2" Text="{Binding PublishedCount}" Style="{StaticResource PageSubtitle}" VerticalOptions="Center" />
                                 <Image Grid.Column="3" Style="{StaticResource Chevron}" />
                             </Grid>

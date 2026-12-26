@@ -16,7 +16,9 @@ public class Recipe
     public int PreparationTimeMinutes { get; set; }
     public int Servings { get; set; } = 1;
     public RecipeDifficulty Difficulty { get; set; }
+    // The first of the categories. Older recipes only have this one.
     public string? Category { get; set; }
+    public List<string> Categories { get; set; } = [];
     public List<string> Tags { get; set; } = [];
     public List<string> DietaryLabels { get; set; } = [];
     public List<string> Allergens { get; set; } = [];
@@ -33,6 +35,8 @@ public class Recipe
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAtUtc { get; set; }
     public DateTime? PublishedAtUtc { get; set; }
+
+    public bool HasCategory(string name) => Category == name || Categories?.Contains(name) == true;
 }
 
 public class RecipeIngredient

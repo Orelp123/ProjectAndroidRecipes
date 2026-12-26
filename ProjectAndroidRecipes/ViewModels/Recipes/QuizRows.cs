@@ -43,11 +43,16 @@ namespace ProjectAndroidRecipes.ViewModels
         private QuizResult(Recipe recipe, HashSet<string> traits, IEnumerable<string> reasons, IRelayCommand<QuizResult> openCommand)
         {
             OpenCommand = openCommand;
+            Source = recipe;
             Id = recipe.Id ?? string.Empty;
             Title = recipe.Title;
             Emoji = recipe.Emoji ?? RecipeMatcher.GetEmoji(traits);
             Description = recipe.Description ?? string.Empty;
-            Details = $"{Duration(recipe.PreparationTimeMinutes)}  ·  {(recipe.Servings == 1 ? "מנה אחת" : $"{recipe.Servings} מנות")}  ·  {DifficultyName(recipe.Difficulty)}";
+            // A draft can still be missing its time or servings.
+            string servings = recipe.Servings switch { <= 0 => string.Empty, 1 => "מנה אחת", var n => $"{n} מנות" };
+            string time = recipe.PreparationTimeMinutes > 0 ? Duration(recipe.PreparationTimeMinutes) : string.Empty;
+            Details = string.Join("  ·  ", new[] { time, servings, DifficultyName(recipe.Difficulty) }.Where(t => t.Length > 0));
+            Time = Duration(recipe.PreparationTimeMinutes);
             Reason = string.Join("  ·  ", reasons.Take(3));
             Photo = ReadPhoto(recipe.ImageUrl);
             Background = FindBrush(traits);
@@ -56,12 +61,15 @@ namespace ProjectAndroidRecipes.ViewModels
         }
 
         public IRelayCommand<QuizResult> OpenCommand { get; }
+        // The saved recipe behind this one.
+        public Recipe Source { get; }
         public string Id { get; }
         public string Title { get; }
         public string Emoji { get; }
         public string Description { get; }
         public bool HasDescription => !string.IsNullOrWhiteSpace(Description);
         public string Details { get; }
+        public string Time { get; }
         public string Reason { get; }
         public bool HasReason => Reason.Length > 0;
         public ImageSource? Photo { get; }
@@ -80,12 +88,12 @@ namespace ProjectAndroidRecipes.ViewModels
         public string SaveText => IsSaved ? "שמור באוסף. לחיצה לשינוי" : "שמירה לאוסף";
 
         // Bread and pickles take hours or days, which are hard to read in minutes.
-        private static string Duration(int minutes)
+        public static string Duration(int minutes)
         {
             if (minutes <= 100) return $"{minutes} דקות";
             if (minutes >= 2 * 24 * 60) return minutes / (24 * 60) is 2 ? "יומיים" : $"{minutes / (24 * 60)} ימים";
             double hours = Math.Round(minutes / 30.0) / 2;
-            return hours == 2 ? "שעתיים" : hours % 1 == 0 ? $"{hours:0} שעות" : $"{Math.Floor(hours):0}½ שעות";
+            return hours == 2 ? "שעתיים" : hours % 1 == 0 ? $"{hours:0} שעות" : $"{MeasurementUnits.Mixed((decimal)Math.Floor(hours), "½")} שעות";
         }
 
         private static string DifficultyName(RecipeDifficulty difficulty) => difficulty switch
@@ -96,7 +104,7 @@ namespace ProjectAndroidRecipes.ViewModels
         };
 
         // Photos are saved inside the recipe as "data:image/jpeg;base64,...".
-        private static ImageSource? ReadPhoto(string? url)
+        public static ImageSource? ReadPhoto(string? url)
         {
             if (url?.StartsWith(Recipe.AppPhoto, StringComparison.Ordinal) == true) return ImageSource.FromFile(url[Recipe.AppPhoto.Length..]);
 

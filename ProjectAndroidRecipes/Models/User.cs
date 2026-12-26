@@ -17,5 +17,9 @@ public class User
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public DateTime? SuspendedUntilUtc { get; set; }
     public bool IsEmailVerified { get; set; }
+
+    // A suspension ends by itself when its date passes.
+    public UserStatus CurrentStatus() =>
+        Status == UserStatus.Suspended && SuspendedUntilUtc <= DateTime.UtcNow ? UserStatus.Active : Status;
 }
 

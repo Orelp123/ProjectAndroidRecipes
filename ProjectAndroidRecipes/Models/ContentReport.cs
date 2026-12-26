@@ -2,6 +2,9 @@ namespace ProjectAndroidRecipes.Models;
 
 public class ContentReport
 {
+    // How the details of a password request begin.
+    public const string PasswordRequest = "בקשה לסיסמה חדשה";
+
     public string Id { get; set; } = string.Empty;
     public string ReporterId { get; set; } = string.Empty;
     public string? ReportedUserId { get; set; }

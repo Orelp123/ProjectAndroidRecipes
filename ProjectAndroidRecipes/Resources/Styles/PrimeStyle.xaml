@@ -79,14 +79,6 @@
         <Setter Property="Margin" Value="16,0" />
     </Style>
 
-    <Style x:Key="StepTitle" TargetType="Label">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Label2Light}, Dark={StaticResource Label2Dark}}" />
-        <Setter Property="FontSize" Value="15" />
-        <Setter Property="FontAttributes" Value="Bold" />
-        <Setter Property="Margin" Value="16,0" />
-        <Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
-    </Style>
-
     <Style x:Key="CardTitle" TargetType="Label">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LabelLight}, Dark={StaticResource LabelDark}}" />
         <Setter Property="FontSize" Value="17" />
@@ -103,11 +95,6 @@
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DestructiveLight}, Dark={StaticResource DestructiveDark}}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Margin" Value="16,0" />
-    </Style>
-
-    <Style x:Key="StarSpan" TargetType="Span">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
-        <Setter Property="FontAttributes" Value="Bold" />
     </Style>
 
     <!-- ================= כפתורים ================= -->
@@ -382,6 +369,8 @@
         <Setter Property="FontSize" Value="15" />
         <Setter Property="CornerRadius" Value="22" />
         <Setter Property="MinimumHeightRequest" Value="44" />
+        <!-- A full row would squeeze its chips and cut off the end of their text. -->
+        <Setter Property="FlexLayout.Shrink" Value="0" />
         <Setter Property="Padding" Value="18,8" />
         <Setter Property="Margin" Value="0,0,8,8" />
         <Setter Property="VisualStateManager.VisualStateGroups">

@@ -80,6 +80,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<FireBaseServices>();
         builder.Services.AddSingleton<UserSession>();
         builder.Services.AddSingleton<CollectionService>();
+        builder.Services.AddSingleton<ShoppingService>();
         return builder;
     }
 }

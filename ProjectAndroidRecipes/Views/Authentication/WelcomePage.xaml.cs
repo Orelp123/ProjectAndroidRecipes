@@ -9,4 +9,10 @@ public partial class WelcomePage : ContentPage
         InitializeComponent();
         BindingContext = vm;
     }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        ((WelcomeVm)BindingContext).LoadCommand.Execute(null);
+    }
 }

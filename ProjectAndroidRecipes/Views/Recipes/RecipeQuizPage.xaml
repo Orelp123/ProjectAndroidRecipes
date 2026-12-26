@@ -4,7 +4,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="ProjectAndroidRecipes.Views.RecipeQuizPage"
     xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
-    xmlns:views="clr-namespace:ProjectAndroidRecipes.Views"
     x:DataType="vm:RecipeQuizVm"
     Title=""
     Shell.NavBarIsVisible="False"
@@ -22,7 +21,6 @@
             <VerticalStackLayout Padding="20,12,20,40" Spacing="28">
                 <!-- הקעריות: כל תשובה ממלאת אחת, וכך רואים כמה נשאר -->
                 <HorizontalStackLayout
-                    IsVisible="{Binding ShowBowls}"
                     HorizontalOptions="Center"
                     Spacing="8"
                     AutomationProperties.ExcludedWithChildren="True"
@@ -133,11 +131,6 @@
                     </VerticalStackLayout>
                     <Button Text="לענות מחדש" Command="{Binding RestartCommand}" Style="{StaticResource SecondaryButton}" />
                 </VerticalStackLayout>
-
-                <!-- המתכון המלא -->
-                <ContentView x:Name="RecipePanel" IsVisible="{Binding IsRecipe}">
-                    <views:RecipeDetailsView BindingContext="{Binding OpenedRecipe}" />
-                </ContentView>
             </VerticalStackLayout>
         </ScrollView>
     </Grid>

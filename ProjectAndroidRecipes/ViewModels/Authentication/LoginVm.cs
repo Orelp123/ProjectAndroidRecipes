@@ -35,7 +35,7 @@ namespace ProjectAndroidRecipes.ViewModels
 
             if (string.IsNullOrWhiteSpace(UserName) || string.IsNullOrEmpty(Password))
             {
-                ErrorMessage = "הקלד שם משתמש וסיסמה";
+                ErrorMessage = "הקלידו שם משתמש וסיסמה";
                 return;
             }
             if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
@@ -52,7 +52,7 @@ namespace ProjectAndroidRecipes.ViewModels
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error logging in: {ex.Message}");
-                ErrorMessage = "לא הצלחנו להתחבר, נסה שוב";
+                ErrorMessage = "לא הצלחנו להתחבר, נסו שוב";
                 return;
             }
 
@@ -61,25 +61,29 @@ namespace ProjectAndroidRecipes.ViewModels
                 ErrorMessage = "שם המשתמש או הסיסמה שגויים";
                 return;
             }
-            if (user.Status == UserStatus.Blocked)
+            if (user.CurrentStatus() != UserStatus.Active)
             {
-                ErrorMessage = "החשבון נחסם";
+                ErrorMessage = user.Status == UserStatus.Suspended && user.SuspendedUntilUtc is { } until
+                    ? $"החשבון מושעה עד {until.ToLocalTime():d.M.yyyy}"
+                    : "החשבון נחסם";
                 return;
             }
 
             session.SignIn(user);
             Clear();
-            await Shell.Current.DisplayAlertAsync("התחברת בהצלחה", $"שלום {user.UserName}", "אישור");
-            await PageNavigation.GoToAsync("HomePage");
+            await PageNavigation.FinishSignInAsync();
         }
+
+        [RelayCommand]
+        private Task GoBack() => PageNavigation.GoBackAsync();
 
         [RelayCommand]
         private void Clear() => UserName = Password = ErrorMessage = string.Empty;
 
         [RelayCommand]
-        private Task GoToRegister() => PageNavigation.GoToAsync("RegisterPage");
+        private Task GoToRegister() => PageNavigation.SwitchAccountPageAsync<RegisterPage>(PageNavigation.SignUp);
 
         [RelayCommand]
-        private Task GoToForgotPassword() => PageNavigation.GoToAsync("ForgotPasswordPage");
+        private Task GoToForgotPassword() => PageNavigation.SwitchAccountPageAsync<ForgotPasswordPage>(PageNavigation.ResetPassword);
     }
 }

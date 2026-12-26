@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ProjectAndroidRecipes.Views.RecipeTile"
+    xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
+    x:DataType="vm:QuizResult">
+    <!-- כרטיס קטן לשורות שגוללים הצידה -->
+    <Border WidthRequest="176" Style="{StaticResource RecipeCard}" SemanticProperties.Description="{Binding Title}" SemanticProperties.Hint="פותח את המתכון">
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer Command="{Binding OpenCommand}" CommandParameter="{Binding .}" />
+        </Border.GestureRecognizers>
+        <Grid RowDefinitions="124,*">
+            <Grid Background="{Binding Background}">
+                <Label Text="{Binding Emoji}" FontSize="58" FontAutoScalingEnabled="False" IsVisible="{Binding HasNoPhoto}" HorizontalOptions="Center" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                <Image Source="{Binding Photo}" Aspect="AspectFill" />
+            </Grid>
+            <VerticalStackLayout Grid.Row="1" Padding="14,12,14,14" Spacing="4">
+                <Label Text="{Binding Title}" Style="{StaticResource CardTitle}" />
+                <Label Text="{Binding Time}" Style="{StaticResource RowDetail}" />
+            </VerticalStackLayout>
+        </Grid>
+    </Border>
+</ContentView>

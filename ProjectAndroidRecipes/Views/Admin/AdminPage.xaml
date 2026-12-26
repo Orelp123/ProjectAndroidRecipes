@@ -174,7 +174,7 @@
                             <Picker.Items>
                                 <x:String>כל הדיווחים</x:String>
                                 <x:String>מתכונים</x:String>
-                                <x:String>תגובות</x:String>
+                                <x:String>פניות לתמיכה</x:String>
                             </Picker.Items>
                         </Picker>
                         <Image Grid.Column="1" Source="ic_updown.png" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" InputTransparent="True" />
@@ -192,8 +192,8 @@
                                     </VerticalStackLayout>
                                     <Label Text="{Binding Text}" Style="{StaticResource BodyText}" />
                                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                                        <Button Text="התעלם" Command="{Binding DismissCommand}" CommandParameter="{Binding .}" Style="{StaticResource SmallButton}" />
-                                        <Button Grid.Column="1" Text="הסר תוכן" Command="{Binding RemoveCommand}" CommandParameter="{Binding .}" IsVisible="{Binding CanRemove}" Style="{StaticResource DestructiveSmallButton}" />
+                                        <Button Text="סגירת הדיווח" Command="{Binding DismissCommand}" CommandParameter="{Binding .}" Style="{StaticResource SmallButton}" />
+                                        <Button Grid.Column="1" Text="הסרת התוכן" Command="{Binding RemoveCommand}" CommandParameter="{Binding .}" IsVisible="{Binding CanRemove}" Style="{StaticResource DestructiveSmallButton}" />
                                     </Grid>
                                 </VerticalStackLayout>
                             </Border>
@@ -214,16 +214,12 @@
                                 <Label Text="מצב תחזוקה" Style="{StaticResource RowTitle}" />
                                 <Switch Grid.Column="1" IsToggled="{Binding MaintenanceMode}" VerticalOptions="Center" SemanticProperties.Description="מצב תחזוקה" />
                             </Grid>
-                            <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
-                            <Grid ColumnDefinitions="*,Auto" Padding="16,4" MinimumHeightRequest="54">
-                                <Label Text="אפשר תגובות" Style="{StaticResource RowTitle}" />
-                                <Switch Grid.Column="1" IsToggled="{Binding AllowComments}" VerticalOptions="Center" SemanticProperties.Description="אפשר תגובות" />
-                            </Grid>
                         </VerticalStackLayout>
                     </Border>
+                    <Label Text="מציג בדף הבית הודעה שהאפליקציה בתחזוקה. האפליקציה נשארת פתוחה" Style="{StaticResource GroupFooter}" />
                 </VerticalStackLayout>
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="קטגוריות ותגיות" Style="{StaticResource GroupHeader}" />
+                    <Label Text="קטגוריות" Style="{StaticResource GroupHeader}" />
                     <Border Style="{StaticResource GroupCard}" Padding="16,8,8,8">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                             <Label Text="{Binding CategoriesText}" Style="{StaticResource RowTitle}" />

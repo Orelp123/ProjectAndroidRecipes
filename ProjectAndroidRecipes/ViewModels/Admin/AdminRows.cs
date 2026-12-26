@@ -8,10 +8,11 @@ namespace ProjectAndroidRecipes.ViewModels
     {
         public string Name => string.IsNullOrWhiteSpace(User.UserName) ? "ללא שם" : User.UserName;
         public string Email => User.Email ?? string.Empty;
-        public bool HasStatus => User.Status != UserStatus.Active;
-        public string StatusText => User.Status switch
+        public bool HasStatus => User.CurrentStatus() != UserStatus.Active;
+        public string StatusText => User.CurrentStatus() switch
         {
             UserStatus.Blocked => "חסום",
+            UserStatus.Suspended when User.SuspendedUntilUtc is { } until => $"מושעה עד {until.ToLocalTime():d.M.yyyy}",
             UserStatus.Suspended => "מושעה",
             _ => "פעיל"
         };
@@ -27,15 +28,16 @@ namespace ProjectAndroidRecipes.ViewModels
         IAsyncRelayCommand<AdminReportRow> DismissCommand,
         IAsyncRelayCommand<AdminReportRow> RemoveCommand)
     {
-        public string Reason => Report.Reason switch
+        // Password requests and messages to support arrive here too.
+        public string Reason => Report.RecipeId == null && Report.ReviewId == null && Report.ReportedUserId == null ? "פנייה לתמיכה" : Report.Reason switch
         {
             ReportReason.InappropriateContent => "תוכן פוגעני",
             ReportReason.Spam => "ספאם",
             ReportReason.IncorrectInformation => "מידע שגוי",
             _ => "סיבה אחרת"
         };
-        public string Source => $"דווח על ידי: {Reporter} · {AdminActivity.Describe(Report.CreatedAtUtc)}";
-        public string Text => string.IsNullOrWhiteSpace(Report.Details) ? Target : $"{Target}\n{Report.Details}";
+        public string Source => $"מאת: {Reporter} · {AdminActivity.Describe(Report.CreatedAtUtc)}";
+        public string Text => string.Join('\n', new[] { Target, Report.Details }.Where(t => !string.IsNullOrWhiteSpace(t)));
     }
 
     // Something that happened lately, such as a new user or a new recipe.

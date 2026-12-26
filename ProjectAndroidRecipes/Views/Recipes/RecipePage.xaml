@@ -26,7 +26,12 @@
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Padding="20,8,20,40" Spacing="28">
                 <views:RecipeDetailsView BindingContext="{Binding Recipe}" />
-                <Button Text="{Binding CookedText}" Command="{Binding ToggleCookedCommand}" Style="{StaticResource SecondaryButton}" />
+                <VerticalStackLayout Spacing="12">
+                    <Button Text="הוספה לרשימת הקניות" Command="{Binding AddToShoppingListCommand}" Style="{StaticResource PrimaryButton}" />
+                    <Button Text="{Binding CookedText}" Command="{Binding ToggleCookedCommand}" Style="{StaticResource SecondaryButton}" />
+                    <Button Text="עריכת המתכון" Command="{Binding EditCommand}" IsVisible="{Binding IsMine}" Style="{StaticResource OutlineButton}" />
+                    <Button Text="דיווח על המתכון" Command="{Binding ReportCommand}" IsVisible="{Binding CanReport}" Style="{StaticResource LinkButton}" FontSize="15" HorizontalOptions="Center" />
+                </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
     </Grid>

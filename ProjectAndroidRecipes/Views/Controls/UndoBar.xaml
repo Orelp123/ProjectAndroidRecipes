@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ProjectAndroidRecipes.Views.UndoBar"
+    xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
+    x:DataType="vm:UndoVm"
+    VerticalOptions="End"
+    IsVisible="{Binding IsVisible}">
+    <!-- כהה גם במצב בהיר, כדי לבלוט מעל הרשימה -->
+    <Border Margin="20,0,20,20" Padding="18,4,8,4" StrokeThickness="0" StrokeShape="RoundRectangle 18" BackgroundColor="{StaticResource ElevatedDark}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <Label Text="{Binding Text}" TextColor="{StaticResource White}" FontSize="15" VerticalOptions="Center" LineBreakMode="TailTruncation" MaxLines="2" />
+            <Button Grid.Column="1" Text="ביטול" Command="{Binding UndoCommand}" BackgroundColor="Transparent" TextColor="{StaticResource AccentTextDark}" FontSize="15" FontAttributes="Bold" MinimumHeightRequest="44" Padding="12,0" />
+        </Grid>
+    </Border>
+</ContentView>

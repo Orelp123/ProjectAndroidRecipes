@@ -126,20 +126,19 @@ namespace ProjectAndroidRecipes.ViewModels
         private Task OpenCooked() => OpenList(RecipeListKind.Cooked);
 
         [RelayCommand]
-        private Task OpenCollections() => PageNavigation.GoToAsync("SavedCollectionsPage");
+        private Task OpenCollections() => PageNavigation.OpenAsync(PageNavigation.Collections);
 
         [RelayCommand]
-        private Task OpenAbout() => PageNavigation.GoToAsync("HelpAboutPage");
+        private Task OpenAbout() => PageNavigation.OpenAsync(PageNavigation.About);
 
         [RelayCommand]
-        private Task GoToLogin() => PageNavigation.GoToAsync("LoginPage");
+        private Task GoToLogin() => PageNavigation.OpenAsync(PageNavigation.SignIn);
 
         [RelayCommand]
         private async Task SignOut()
         {
-            session.SignOut();
-            Forget();
-            await PageNavigation.GoToAsync("WelcomePage");
+            await session.AskSignOutAsync();
+            if (!session.IsSignedIn) Forget();
         }
 
         private static Task OpenList(RecipeListKind kind) => Shell.Current.GoToAsync("RecipeListPage",

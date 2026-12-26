@@ -59,6 +59,7 @@
                         <Label Text="{Binding Message}" Style="{StaticResource BodyText}" />
                         <Button Text="נסו שוב" Command="{Binding LoadCommand}" Style="{StaticResource SmallButton}" HorizontalOptions="Start" />
                     </VerticalStackLayout>
+                    <Label Text="{Binding AvoidedText}" IsVisible="{Binding HasAvoided}" Style="{StaticResource RowDetail}" Margin="0,0,0,4" />
                     <VerticalStackLayout Spacing="12" IsVisible="{Binding HasNoResults}">
                         <Label Text="{Binding EmptyText}" Style="{StaticResource BodyText}" />
                         <Button Text="איפוס הסינון" Command="{Binding ResetCommand}" IsVisible="{Binding HasFilters}" Style="{StaticResource SmallButton}" HorizontalOptions="Start" />
@@ -112,8 +113,24 @@
                         </FlexLayout>
                         <Label Text="מחושב לפי המצרכים. באלרגיה או בכשרות, בדקו גם את האריזות" Style="{StaticResource RowDetail}" />
                         <BoxView Style="{StaticResource Separator}" Margin="0,6,0,6" />
+                        <Label Text="ארוחה" Style="{StaticResource RowHeadline}" />
+                        <FlexLayout Direction="Row" Wrap="Wrap" BindableLayout.ItemsSource="{Binding Meals}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:FilterChip">
+                                    <Button Text="{Binding Text}" Command="{Binding ToggleCommand}" Style="{StaticResource ChipButton}">
+                                        <Button.Triggers>
+                                            <DataTrigger TargetType="Button" Binding="{Binding IsOn}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentTintLight}, Dark={StaticResource AccentTintDark}}" />
+                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                            </DataTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
+                        <BoxView Style="{StaticResource Separator}" Margin="0,6,0,6" />
                         <Label Text="{Binding TimeText}" Style="{StaticResource RowHeadline}" />
-                        <Slider Minimum="5" Maximum="{x:Static vm:FilterAndSearchVm.NoTimeLimit}" Value="{Binding MaxMinutes}" MinimumHeightRequest="44" SemanticProperties.Description="{Binding TimeText}" />
+                        <Slider Minimum="0" Maximum="{x:Static vm:FilterAndSearchVm.NoTimeLimit}" Value="{Binding TimeIndex}" MinimumHeightRequest="44" SemanticProperties.Description="{Binding TimeText}" />
                         <BoxView Style="{StaticResource Separator}" Margin="0,6,0,6" />
                         <Label Text="רמת קושי" Style="{StaticResource RowHeadline}" />
                         <Border Style="{StaticResource SegmentTrack}">

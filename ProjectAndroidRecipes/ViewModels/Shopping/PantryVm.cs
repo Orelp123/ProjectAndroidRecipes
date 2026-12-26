@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using ProjectAndroidRecipes.Helpers;
 using ProjectAndroidRecipes.Models;
 using ProjectAndroidRecipes.Services;
+using ProjectAndroidRecipes.Views;
 
 namespace ProjectAndroidRecipes.ViewModels
 {
@@ -25,6 +26,11 @@ namespace ProjectAndroidRecipes.ViewModels
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(IsEmpty))]
         private List<PantryGroup> _groups = [];
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsEmpty))]
+        private bool _isReady;
+        [ObservableProperty]
+        private bool _isLoading;
 
         public PantryVm(FireBaseServices db)
         {
@@ -33,7 +39,8 @@ namespace ProjectAndroidRecipes.ViewModels
 
         public bool HasSuggestions => Suggestions.Count > 0;
         public bool HasBoughtItems => BoughtItems.Count > 0;
-        public bool IsEmpty => Groups.Count == 0;
+        public bool IsEmpty => IsReady && Groups.Count == 0;
+        public UndoVm Undo { get; } = new();
 
         partial void OnNewItemTextChanged(string value) =>
             Suggestions = ShoppingSuggestion.Create(value, AddItemCommand, foodOnly: true);
@@ -42,6 +49,7 @@ namespace ProjectAndroidRecipes.ViewModels
         private async Task Load()
         {
             await gate.WaitAsync();
+            IsLoading = !IsReady;
             try
             {
                 var pantry = await data.GetPantryItemsAsync(GlobalConst.CollectionPantryItem);
@@ -55,17 +63,23 @@ namespace ProjectAndroidRecipes.ViewModels
                     .Select(i => i.Name)
                     .ToList();
                 Refresh();
+                IsReady = true;
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error loading pantry: {ex.Message}");
-                await ShowAlert("שגיאה", "לא הצלחנו לטעון את המזווה, בדוק את החיבור לאינטרנט");
+                await ShowAlert("שגיאה", "לא הצלחנו לטעון את המזווה, בדקו את החיבור לאינטרנט");
             }
             finally
             {
+                IsLoading = false;
                 gate.Release();
             }
         }
+
+        [RelayCommand]
+        private Task ShowRecipes() => PageNavigation.OpenAsync(PageNavigation.Search,
+            new ShellNavigationQueryParameters { [FilterAndSearchVm.PantryKey] = true });
 
         // The add button and the keyboard's done key pass no name, so they add the typed text.
         [RelayCommand]
@@ -80,7 +94,7 @@ namespace ProjectAndroidRecipes.ViewModels
                 if (IsInPantry(name))
                 {
                     NewItemText = string.Empty;
-                    await ShowAlert("כבר במזווה", $"{name} כבר נמצא במזווה שלך");
+                    await ShowAlert("כבר במזווה", $"{name} כבר נמצא במזווה שלכם");
                     return;
                 }
                 if (!await SaveItem(name))
@@ -129,10 +143,26 @@ namespace ProjectAndroidRecipes.ViewModels
             {
                 if (!await data.DeleteItemAsync(GlobalConst.CollectionPantryItem, item.Id))
                 {
-                    await ShowAlert("המחיקה נכשלה", "לא הצלחנו למחוק את המצרך, בדוק את החיבור לאינטרנט");
+                    await ShowAlert("המחיקה נכשלה", "לא הצלחנו למחוק את המצרך, בדקו את החיבור לאינטרנט");
                     return;
                 }
                 items.RemoveAll(i => i.Id == item.Id);
+                Refresh();
+                Undo.Show($"{item.IngredientName} הוסר מהמזווה", () => Restore(item));
+            }
+            finally
+            {
+                gate.Release();
+            }
+        }
+
+        private async Task Restore(PantryItem item)
+        {
+            await gate.WaitAsync();
+            try
+            {
+                if (await data.SavePantryItemAsync(GlobalConst.CollectionPantryItem, item)) items.Add(item);
+                else await ShowSaveError();
                 Refresh();
             }
             finally
@@ -172,7 +202,7 @@ namespace ProjectAndroidRecipes.ViewModels
         }
 
         private static Task ShowSaveError() =>
-            ShowAlert("השמירה נכשלה", "לא הצלחנו לשמור במזווה, בדוק את החיבור לאינטרנט");
+            ShowAlert("השמירה נכשלה", "לא הצלחנו לשמור במזווה, בדקו את החיבור לאינטרנט");
 
         private static Task ShowAlert(string title, string message) =>
             Shell.Current.DisplayAlertAsync(title, message, "אישור");

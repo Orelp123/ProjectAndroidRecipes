@@ -13,9 +13,13 @@ namespace ProjectAndroidRecipes.ViewModels
     public partial class AdminVm : ObservableObject
     {
         private const string BlockText = "חסימת המשתמש";
-        private const string UnblockText = "ביטול החסימה";
+        private const string SuspendText = "השעיה לשבוע";
+        private const string ActivateText = "החזרה לפעילות";
+        private const string PasswordText = "קביעת סיסמה חדשה";
+        private const int SuspensionDays = 7;
 
         private readonly FireBaseServices data;
+        private readonly UserSession session;
         // Loading and saving run one at a time so they don't overwrite each other.
         private readonly SemaphoreSlim gate = new(1, 1);
         private List<User> users = [];
@@ -62,8 +66,6 @@ namespace ProjectAndroidRecipes.ViewModels
         [ObservableProperty]
         private bool _maintenanceMode;
         [ObservableProperty]
-        private bool _allowComments = true;
-        [ObservableProperty]
         private string _categoriesText = string.Empty;
         [ObservableProperty]
         private bool _isMessageOpen;
@@ -72,9 +74,10 @@ namespace ProjectAndroidRecipes.ViewModels
         [ObservableProperty]
         private string _messageText = string.Empty;
 
-        public AdminVm(FireBaseServices db)
+        public AdminVm(FireBaseServices db, UserSession userSession)
         {
             data = db;
+            session = userSession;
         }
 
         public bool IsOverview => Section == AdminSection.Overview;
@@ -91,13 +94,12 @@ namespace ProjectAndroidRecipes.ViewModels
         partial void OnUserFilterIndexChanged(int value) => RefreshUsers();
         partial void OnReportFilterIndexChanged(int value) => RefreshReports();
         partial void OnMaintenanceModeChanged(bool value) => SaveSwitches();
-        partial void OnAllowCommentsChanged(bool value) => SaveSwitches();
 
         [RelayCommand]
         private void ShowSection(AdminSection section) => Section = section;
 
         [RelayCommand]
-        private Task OpenRecipes() => PageNavigation.GoToAsync("AdminRecipesPage");
+        private Task OpenRecipes() => PageNavigation.OpenAsync(PageNavigation.ManageRecipes);
 
         [RelayCommand]
         private void ToggleMessage() => IsMessageOpen = !IsMessageOpen;
@@ -124,7 +126,7 @@ namespace ProjectAndroidRecipes.ViewModels
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error loading admin page: {ex.Message}");
-                await ShowAlert("שגיאה", "לא הצלחנו לטעון את נתוני הניהול, בדוק את החיבור לאינטרנט");
+                await ShowAlert("שגיאה", "לא הצלחנו לטעון את נתוני הניהול, בדקו את החיבור לאינטרנט");
             }
             finally
             {
@@ -135,28 +137,66 @@ namespace ProjectAndroidRecipes.ViewModels
         [RelayCommand]
         private async Task ShowUserDetails(AdminUserRow row)
         {
-            bool isActive = row.User.Status == UserStatus.Active;
+            bool isActive = row.User.CurrentStatus() == UserStatus.Active;
             string title = $"{row.Name}\n{row.Email}\nהצטרפות: {row.User.CreatedAtUtc.ToLocalTime():d.M.yyyy} · {row.StatusText}";
             string choice = isActive
-                ? await Shell.Current.DisplayActionSheetAsync(title, "סגירה", BlockText)
-                : await Shell.Current.DisplayActionSheetAsync(title, "סגירה", null, UnblockText);
+                ? await Shell.Current.DisplayActionSheetAsync(title, "סגירה", BlockText, SuspendText, PasswordText)
+                : await Shell.Current.DisplayActionSheetAsync(title, "סגירה", null, ActivateText, PasswordText);
 
             if (choice == BlockText) await SetUserStatus(row.User, UserStatus.Blocked);
-            else if (choice == UnblockText) await SetUserStatus(row.User, UserStatus.Active);
+            else if (choice == SuspendText) await SetUserStatus(row.User, UserStatus.Suspended, DateTime.UtcNow.AddDays(SuspensionDays));
+            else if (choice == ActivateText) await SetUserStatus(row.User, UserStatus.Active);
+            else if (choice == PasswordText) await SetPassword(row);
         }
 
-        private async Task SetUserStatus(User user, UserStatus status)
+        // Whoever can do this can enter any account, so it needs a logged in user whose role is Admin.
+        private async Task SetPassword(AdminUserRow row)
+        {
+            try
+            {
+                if ((await session.LoadUserAsync())?.Role != UserRole.Admin)
+                {
+                    await ShowAlert("רק למנהלים", "כדי לקבוע סיסמה צריך להיות מחוברים לחשבון שהתפקיד שלו הוא מנהל");
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error checking the role: {ex.Message}");
+                await ShowSaveError();
+                return;
+            }
+
+            string? password = await Shell.Current.DisplayPromptAsync($"סיסמה חדשה ל{row.Name}",
+                $"לפחות {RegisterVm.MinPasswordLength} תווים. מסרו אותה רק אחרי שווידאתם מי ביקש", "שמירה", "ביטול");
+            if (password == null) return;
+            if (password.Length < RegisterVm.MinPasswordLength)
+            {
+                await ShowAlert("הסיסמה קצרה מדי", $"צריך לפחות {RegisterVm.MinPasswordLength} תווים");
+                return;
+            }
+            if (await data.UpdateFieldsAsync(GlobalConst.CollectionUsers, row.User.Id, new { Password = password }))
+                await ShowAlert("הסיסמה הוחלפה", $"{row.Name} יכולים להתחבר עם הסיסמה החדשה");
+            else
+                await ShowSaveError();
+        }
+
+        private async Task SetUserStatus(User user, UserStatus status, DateTime? until = null)
         {
             await gate.WaitAsync();
             try
             {
-                if (!await data.UpdateFieldsAsync(GlobalConst.CollectionUsers, user.Id, new { Status = status }))
+                if (!await data.UpdateFieldsAsync(GlobalConst.CollectionUsers, user.Id, new { Status = status, SuspendedUntilUtc = until }))
                 {
                     await ShowSaveError();
                     return;
                 }
                 // A load may have replaced the list while the details were open.
-                foreach (var u in users.Where(u => u.Id == user.Id)) u.Status = status;
+                foreach (var u in users.Where(u => u.Id == user.Id))
+                {
+                    u.Status = status;
+                    u.SuspendedUntilUtc = until;
+                }
                 RefreshUsers();
             }
             finally
@@ -172,7 +212,7 @@ namespace ProjectAndroidRecipes.ViewModels
         private async Task RemoveReported(AdminReportRow row)
         {
             bool confirmed = await Shell.Current.DisplayAlertAsync("הסרת התוכן",
-                $"{row.Target} יוסתר מהמשתמשים", "הסר תוכן", "ביטול");
+                $"{row.Target} יוסתר מהמשתמשים", "הסרת התוכן", "ביטול");
             if (confirmed) await CloseReport(row.Report, ReportStatus.ContentRemoved);
         }
 
@@ -184,7 +224,7 @@ namespace ProjectAndroidRecipes.ViewModels
             {
                 if (status == ReportStatus.ContentRemoved)
                 {
-                    if (!await data.UpdateFieldsAsync(GlobalConst.CollectionRecipes, report.RecipeId ?? string.Empty,
+                    if (!await data.UpdateRecipeAsync(report.RecipeId ?? string.Empty,
                         new { Status = RecipeStatus.Hidden }))
                     {
                         await ShowSaveError();
@@ -213,13 +253,13 @@ namespace ProjectAndroidRecipes.ViewModels
         private async void SaveSwitches()
         {
             if (isApplyingSettings) return;
-            await SaveSettings(MaintenanceMode, AllowComments, null);
+            await SaveSettings(MaintenanceMode, null);
         }
 
         [RelayCommand]
         private async Task EditCategories()
         {
-            string? text = await Shell.Current.DisplayPromptAsync("קטגוריות ותגיות", "הפרידו בין הקטגוריות בפסיק",
+            string? text = await Shell.Current.DisplayPromptAsync("קטגוריות", "הפרידו בין הקטגוריות בפסיק",
                 "שמירה", "ביטול", initialValue: string.Join(", ", GetCategories()));
             if (text == null) return;
 
@@ -227,14 +267,14 @@ namespace ProjectAndroidRecipes.ViewModels
                 .Distinct().ToList();
             if (categories.Count == 0)
             {
-                await ShowAlert("חסרה קטגוריה", "הקלד לפחות קטגוריה אחת");
+                await ShowAlert("חסרה קטגוריה", "הקלידו לפחות קטגוריה אחת");
                 return;
             }
-            await SaveSettings(null, null, categories);
+            await SaveSettings(null, categories);
         }
 
         // Values that are null stay as they are.
-        private async Task SaveSettings(bool? maintenance, bool? comments, List<string>? categories)
+        private async Task SaveSettings(bool? maintenance, List<string>? categories)
         {
             await gate.WaitAsync();
             try
@@ -242,7 +282,7 @@ namespace ProjectAndroidRecipes.ViewModels
                 var changed = new AppSettings
                 {
                     MaintenanceMode = maintenance ?? settings.MaintenanceMode,
-                    AllowComments = comments ?? settings.AllowComments,
+                    AllowComments = settings.AllowComments,
                     Categories = categories ?? settings.Categories
                 };
                 // Without a load first, saving would replace settings that were never read.
@@ -263,13 +303,13 @@ namespace ProjectAndroidRecipes.ViewModels
         {
             if (string.IsNullOrWhiteSpace(MessageTitle) || string.IsNullOrWhiteSpace(MessageText))
             {
-                await ShowAlert("ההודעה לא מלאה", "הקלד כותרת ותוכן להודעה");
+                await ShowAlert("ההודעה לא מלאה", "הקלידו כותרת ותוכן להודעה");
                 return;
             }
             if (!await Shell.Current.DisplayAlertAsync("שליחת הודעה", $"לשלוח את \"{MessageTitle.Trim()}\" לכל המשתמשים?", "שליחה", "ביטול"))
                 return;
             if (await SaveMessage())
-                await ShowAlert("ההודעה נשמרה", "ההודעה לכל המשתמשים נשמרה במסד הנתונים");
+                await ShowAlert("ההודעה נשלחה", "היא תופיע למשתמשים בדף הבית");
             else
                 await ShowSaveError();
         }
@@ -310,9 +350,9 @@ namespace ProjectAndroidRecipes.ViewModels
             UserRows = users
                 .Where(u => UserFilterIndex switch
                 {
-                    1 => u.Status == UserStatus.Active,
-                    2 => u.Status == UserStatus.Suspended,
-                    3 => u.Status == UserStatus.Blocked,
+                    1 => u.CurrentStatus() == UserStatus.Active,
+                    2 => u.CurrentStatus() == UserStatus.Suspended,
+                    3 => u.CurrentStatus() == UserStatus.Blocked,
                     _ => true
                 })
                 .Where(u => search.Length == 0 ||
@@ -330,7 +370,7 @@ namespace ProjectAndroidRecipes.ViewModels
                 .Where(r => ReportFilterIndex switch
                 {
                     1 => r.RecipeId != null && r.ReviewId == null,
-                    2 => r.ReviewId != null,
+                    2 => r.RecipeId == null,
                     _ => true
                 })
                 .OrderByDescending(r => r.CreatedAtUtc)
@@ -341,12 +381,13 @@ namespace ProjectAndroidRecipes.ViewModels
         private AdminReportRow CreateReportRow(ContentReport report)
         {
             var recipe = recipes.FirstOrDefault(r => r.Id == report.RecipeId);
-            string reporter = users.FirstOrDefault(u => u.Id == report.ReporterId)?.UserName ?? "משתמש";
+            string reporter = users.FirstOrDefault(u => u.Id == report.ReporterId)?.UserName ?? "אורח";
             string target = report.ReviewId != null ? "תגובה"
                 : recipe != null ? $"המתכון {recipe.Title}"
                 : report.ReportedUserId != null
                     ? $"המשתמש {users.FirstOrDefault(u => u.Id == report.ReportedUserId)?.UserName}"
-                    : "תוכן שנמחק";
+                    : report.RecipeId != null ? "מתכון שנמחק"
+                : string.Empty;
             return new AdminReportRow(report, target, reporter, recipe != null && report.ReviewId == null,
                 DismissReportCommand, RemoveReportedCommand);
         }
@@ -355,18 +396,17 @@ namespace ProjectAndroidRecipes.ViewModels
         {
             isApplyingSettings = true;
             MaintenanceMode = settings.MaintenanceMode;
-            AllowComments = settings.AllowComments;
             isApplyingSettings = false;
             CategoriesText = string.Join(" · ", GetCategories());
         }
 
-        // Until categories are saved, these are the ones the recipes use.
+        // Until categories are saved, the recipe form uses these.
         private List<string> GetCategories() => settings.Categories is { Count: > 0 } saved
             ? saved
-            : recipes.Select(r => r.Category).OfType<string>().Where(c => c.Length > 0).Distinct().ToList();
+            : RecipeEditingVm.DefaultCategories.ToList();
 
         private static Task ShowSaveError() =>
-            ShowAlert("השמירה נכשלה", "לא הצלחנו לשמור את השינוי, בדוק את החיבור לאינטרנט");
+            ShowAlert("השמירה נכשלה", "לא הצלחנו לשמור את השינוי, בדקו את החיבור לאינטרנט");
 
         private static Task ShowAlert(string title, string message) =>
             Shell.Current.DisplayAlertAsync(title, message, "אישור");
