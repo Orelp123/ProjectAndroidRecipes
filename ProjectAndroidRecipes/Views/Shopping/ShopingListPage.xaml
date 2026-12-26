@@ -3,13 +3,15 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="ProjectAndroidRecipes.Views.ShopingListPage"
+    xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
+    x:DataType="vm:ShopingListVm"
     Title=""
     FlowDirection="RightToLeft">
-    <Grid RowDefinitions="Auto,Auto,*">
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
         <!-- למעלה: כותרת "רשימת קניות" + תפריט "נקה מסומנים" -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="20,4,20,12">
             <Label Grid.Column="0" Text="רשימת קניות" Style="{StaticResource LargeTitle}" VerticalOptions="Center" />
-            <Button Grid.Column="1" Text="נקה מסומנים" Style="{StaticResource LinkButton}" FontSize="15" Padding="0" VerticalOptions="Center" />
+            <Button Grid.Column="1" Text="נקה מסומנים" Command="{Binding ClearCheckedCommand}" Style="{StaticResource LinkButton}" FontSize="15" Padding="0" VerticalOptions="Center" />
         </Grid>
         <!-- שורת הוספה: שדה "הוסף פריט" + כפתור "+" -->
         <Border Grid.Row="1" Style="{StaticResource GroupCard}" StrokeShape="RoundRectangle 28" Margin="20,4,20,12" Padding="18,6,6,6">
@@ -19,18 +21,38 @@
                     Grid.Column="0"
                     Text="{Binding NewItemText}"
                     Placeholder="הוסף פריט (למשל נייר טואלט)"
+                    ReturnType="Done"
+                    ReturnCommand="{Binding AddItemCommand}"
+                    IsTextPredictionEnabled="False"
                     Style="{StaticResource FieldEntry}" />
                 <Button
                     Grid.Column="1"
                     ImageSource="ic_plus_white.png"
+                    Command="{Binding AddItemCommand}"
                     Style="{StaticResource CircleButton}"
                     BackgroundColor="{StaticResource Primary}"
                     SemanticProperties.Description="הוסף פריט" />
             </Grid>
         </Border>
+        <!-- הצעות לפי מה שמקלידים + אפשרות להוסיף פריט חדש -->
+        <Border Grid.Row="2" Style="{StaticResource GroupCard}" IsVisible="{Binding HasSuggestions}" Margin="20,0,20,12">
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Suggestions}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ShoppingSuggestion">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="16,10" MinimumHeightRequest="44" BackgroundColor="Transparent">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding AddCommand}" CommandParameter="{Binding Name}" />
+                            </Grid.GestureRecognizers>
+                            <Label Grid.Column="0" Text="{Binding Text}" Style="{StaticResource RowTitle}" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="{Binding Department}" Style="{StaticResource RowDetail}" VerticalOptions="Center" />
+                        </Grid>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </Border>
         <!-- הרשימה מחולקת לפי מחלקות + מצב ריק -->
         <CollectionView
-            Grid.Row="2"
+            Grid.Row="3"
             ItemsSource="{Binding DepartmentGroups}"
             IsGrouped="True"
             SelectionMode="None"
@@ -48,16 +70,16 @@
                 </VerticalStackLayout>
             </CollectionView.EmptyView>
             <CollectionView.GroupHeaderTemplate>
-                <DataTemplate>
+                <DataTemplate x:DataType="vm:ShoppingGroup">
                     <Label Text="{Binding DepartmentName}" Style="{StaticResource GroupHeader}" Padding="0,16,0,8" />
                 </DataTemplate>
             </CollectionView.GroupHeaderTemplate>
             <CollectionView.ItemTemplate>
-                <DataTemplate>
+                <DataTemplate x:DataType="vm:ShoppingRow">
                     <SwipeView Margin="0,0,0,8" BackgroundColor="Transparent">
                         <SwipeView.RightItems>
                             <SwipeItems Mode="Execute">
-                                <SwipeItem Text="מחק" BackgroundColor="{StaticResource DestructiveFill}" CommandParameter="{Binding .}" />
+                                <SwipeItem Text="מחק" BackgroundColor="{StaticResource DestructiveFill}" Command="{Binding DeleteCommand}" CommandParameter="{Binding .}" />
                             </SwipeItems>
                         </SwipeView.RightItems>
                         <Border Style="{StaticResource GroupCard}" Padding="8,4,16,4">

@@ -9,4 +9,10 @@ public partial class ShopingListPage : ContentPage
         InitializeComponent();
         BindingContext = vm;
     }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        ((ShopingListVm)BindingContext).LoadCommand.Execute(null);
+    }
 }

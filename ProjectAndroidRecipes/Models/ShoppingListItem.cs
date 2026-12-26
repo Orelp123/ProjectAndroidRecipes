@@ -2,9 +2,9 @@ namespace ProjectAndroidRecipes.Models;
 
 public class ShoppingListItem
 {
-    public int Id { get; set; } = 0;
-    public int UserId { get; set; }
-    public int? RecipeId { get; set; }
+    public string Id { get; set; } = string.Empty;
+    public string UserId { get; set; } = string.Empty;
+    public string? RecipeId { get; set; }
     public string Name { get; set; } = string.Empty;
     public decimal Quantity { get; set; } = 1;
     public MeasurementUnit Unit { get; set; }
