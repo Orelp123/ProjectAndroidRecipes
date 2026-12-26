@@ -9,4 +9,10 @@ public partial class ProfilePage : ContentPage
         InitializeComponent();
         BindingContext = vm;
     }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        ((ProfileVm)BindingContext).LoadCommand.Execute(null);
+    }
 }

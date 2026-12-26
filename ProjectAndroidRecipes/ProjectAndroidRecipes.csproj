@@ -51,14 +51,19 @@
 
     <ItemGroup>
         <!-- App Icon -->
-        <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#D65A00" />
+        <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appicon_pot.png" Color="#D65A00" />
 
         <!-- Splash Screen -->
-        <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#D65A00" BaseSize="128,128" />
+        <MauiSplashScreen Include="Resources\Splash\splash_pot.png" Color="#D65A00" BaseSize="128,128" />
 
         <!-- Images -->
         <MauiImage Include="Resources\Images\*" />
         <MauiImage Update="Resources\Images\dotnet_bot.png" Resize="True" BaseSize="300,185" />
+        <MauiImage Update="Resources\Images\app_logo.png" Resize="True" BaseSize="120,120" />
+
+        <!-- Recipe photos. Android gets one copy that is not resized for every screen density. -->
+        <AndroidResource Include="Resources\Photos\*.jpg" LogicalName="drawable-nodpi\%(Filename)%(Extension)" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" />
+        <MauiImage Include="Resources\Photos\*.jpg" Resize="False" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'android'" />
 
         <!-- Custom Fonts -->
         <MauiFont Include="Resources\Fonts\*" />

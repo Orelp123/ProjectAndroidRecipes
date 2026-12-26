@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ProjectAndroidRecipes.Views.RecipeQuizPage"
+    xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
+    xmlns:views="clr-namespace:ProjectAndroidRecipes.Views"
+    x:DataType="vm:RecipeQuizVm"
+    Title=""
+    Shell.NavBarIsVisible="False"
+    SafeAreaEdges="Container"
+    FlowDirection="RightToLeft">
+    <Grid RowDefinitions="Auto,*">
+        <!-- למעלה: חזרה לשאלה הקודמת + יציאה -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="20,8">
+            <Button Grid.Column="0" Command="{Binding GoBackCommand}" Style="{StaticResource BackButton}" />
+            <Label Grid.Column="1" Text="{Binding ProgressText}" Style="{StaticResource RowDetail}" HorizontalOptions="Center" VerticalOptions="Center" />
+            <Button Grid.Column="2" Text="סגירה" Command="{Binding CloseCommand}" Style="{StaticResource LinkButton}" Padding="0" VerticalOptions="Center" />
+        </Grid>
+
+        <ScrollView x:Name="PageScroll" Grid.Row="1">
+            <VerticalStackLayout Padding="20,12,20,40" Spacing="28">
+                <!-- הקעריות: כל תשובה ממלאת אחת, וכך רואים כמה נשאר -->
+                <HorizontalStackLayout
+                    IsVisible="{Binding ShowBowls}"
+                    HorizontalOptions="Center"
+                    Spacing="8"
+                    AutomationProperties.ExcludedWithChildren="True"
+                    BindableLayout.ItemsSource="{Binding Bowls}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:QuizBowl">
+                            <Border
+                                WidthRequest="48"
+                                HeightRequest="48"
+                                StrokeShape="RoundRectangle 24"
+                                StrokeThickness="2"
+                                Stroke="Transparent"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource FillLight}, Dark={StaticResource FillDark}}">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsCurrent}" Value="True">
+                                        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Label Text="{Binding Emoji}" FontSize="24" FontAutoScalingEnabled="False" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </HorizontalStackLayout>
+
+                <!-- שאלה אחת בכל פעם -->
+                <VerticalStackLayout x:Name="QuestionPanel" IsVisible="{Binding IsAsking}" Spacing="28">
+                    <Label Text="{Binding QuestionText}" Style="{StaticResource LargeTitle}" HorizontalTextAlignment="Center" />
+                    <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding AnswerRows}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:QuizAnswerRow">
+                                <Border
+                                    Style="{StaticResource GroupCard}"
+                                    StrokeThickness="2"
+                                    Stroke="Transparent"
+                                    MinimumHeightRequest="76"
+                                    Padding="18,14"
+                                    SemanticProperties.Description="{Binding Text}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding ChooseCommand}" CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsChosen}" Value="True">
+                                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                                        <Label Text="{Binding Emoji}" FontSize="32" VerticalOptions="Center" />
+                                        <Label Grid.Column="1" Text="{Binding Text}" Style="{StaticResource RowHeadline}" LineBreakMode="WordWrap" VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <!-- רגע של חיפוש, רק אם המתכונים עוד נטענים -->
+                <VerticalStackLayout IsVisible="{Binding IsSearching}" Spacing="16" Padding="0,40">
+                    <ActivityIndicator IsRunning="{Binding IsSearching}" Color="{StaticResource Primary}" HorizontalOptions="Center" />
+                    <Label Text="מחפשים מתכון שמתאים לתשובות" Style="{StaticResource PageSubtitle}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+
+                <!-- תוצאות: התאמה אחת גדולה ועוד כמה אפשרויות -->
+                <VerticalStackLayout x:Name="ResultsPanel" IsVisible="{Binding IsResults}" Spacing="28">
+                    <Label Text="מצאנו לכם משהו" Style="{StaticResource LargeTitle}" HorizontalTextAlignment="Center" />
+                    <Border Style="{StaticResource RecipeCard}" StrokeShape="RoundRectangle 28" BindingContext="{Binding BestResult, x:DataType=vm:RecipeQuizVm}" x:DataType="vm:QuizResult">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenCommand}" CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout>
+                            <Grid HeightRequest="200" Background="{Binding Background}">
+                                <Label Text="{Binding Emoji}" FontSize="104" FontAutoScalingEnabled="False" IsVisible="{Binding HasNoPhoto}" HorizontalOptions="Center" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                                <Image Source="{Binding Photo}" Aspect="AspectFill" />
+                            </Grid>
+                            <VerticalStackLayout Padding="20" Spacing="8">
+                                <Label Text="{Binding Title}" Style="{StaticResource LargeTitle}" FontSize="28" SemanticProperties.HeadingLevel="Level2" />
+                                <Label Text="{Binding Details}" Style="{StaticResource RowDetail}" />
+                                <Label Text="{Binding Reason}" IsVisible="{Binding HasReason}" Style="{StaticResource RowHeadline}" FontSize="15" TextColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                <Button Text="למתכון המלא" Command="{Binding OpenCommand}" CommandParameter="{Binding .}" Style="{StaticResource PrimaryButton}" Margin="0,8,0,0" />
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="עוד כיוונים שיתאימו" Style="{StaticResource SectionTitle}" />
+                        <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding OtherResults}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:QuizResult">
+                                    <Border Style="{StaticResource GroupCard}" Padding="12">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding OpenCommand}" CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                            <Border Style="{StaticResource DishThumb}" Background="{Binding Background}">
+                                                <Grid>
+                                                    <Label Text="{Binding Emoji}" FontSize="30" FontAutoScalingEnabled="False" IsVisible="{Binding HasNoPhoto}" HorizontalOptions="Center" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                                                    <Image Source="{Binding Photo}" Aspect="AspectFill" />
+                                                </Grid>
+                                            </Border>
+                                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                                <Label Text="{Binding Title}" Style="{StaticResource RowHeadline}" LineBreakMode="WordWrap" />
+                                                <Label Text="{Binding Details}" Style="{StaticResource RowDetail}" />
+                                            </VerticalStackLayout>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <Label Text="לא הצלחנו לטעון את המתכונים השמורים, אז אלה מהאוסף הקבוע" Style="{StaticResource HintLabel}" IsVisible="{Binding SavedRecipesFailed}" />
+                    </VerticalStackLayout>
+                    <Button Text="לענות מחדש" Command="{Binding RestartCommand}" Style="{StaticResource SecondaryButton}" />
+                </VerticalStackLayout>
+
+                <!-- המתכון המלא -->
+                <ContentView x:Name="RecipePanel" IsVisible="{Binding IsRecipe}">
+                    <views:RecipeDetailsView BindingContext="{Binding OpenedRecipe}" />
+                </ContentView>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

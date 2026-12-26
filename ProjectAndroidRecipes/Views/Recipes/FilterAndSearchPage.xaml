@@ -3,90 +3,194 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="ProjectAndroidRecipes.Views.FilterAndSearchPage"
+    xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
+    xmlns:models="clr-namespace:ProjectAndroidRecipes.Models"
+    x:DataType="vm:FilterAndSearchVm"
     Title=""
     FlowDirection="RightToLeft">
-    <ScrollView>
-        <VerticalStackLayout Padding="20,4,20,40" Spacing="24">
-            <VerticalStackLayout Spacing="4">
-                <Label Text="חיפוש וסינון" Style="{StaticResource LargeTitle}" />
-            </VerticalStackLayout>
+    <Grid RowDefinitions="Auto,*">
+        <!-- החיפוש מחוץ לרשימה, כדי שהמקלדת לא תיסגר כשהתוצאות מתחלפות -->
+        <VerticalStackLayout Padding="20,4,20,12" Spacing="12">
+            <Label Text="חיפוש וסינון" Style="{StaticResource LargeTitle}" />
             <Border Style="{StaticResource SearchBorder}">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                     <Image Source="ic_search_gray.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
-                    <Entry Grid.Column="1" Placeholder="חפשו מתכון או מצרך" Style="{StaticResource FieldEntry}" />
+                    <Entry Grid.Column="1" Text="{Binding SearchText}" Placeholder="{Binding Placeholder}" ReturnType="Search" ClearButtonVisibility="WhileEditing" Style="{StaticResource FieldEntry}" />
                 </Grid>
             </Border>
-            <VerticalStackLayout Spacing="8">
-                <Label Text="חיפוש לפי" Style="{StaticResource GroupHeader}" />
-                <Border Style="{StaticResource SegmentTrack}">
-                    <Grid ColumnDefinitions="*,*">
-                        <Button Text="שם המתכון" Style="{StaticResource SegmentSelected}" />
-                        <Button Grid.Column="1" Text="מצרכים בבית" Style="{StaticResource SegmentButton}" />
-                    </Grid>
-                </Border>
-            </VerticalStackLayout>
-            <VerticalStackLayout Spacing="12">
-                <Label Text="סינון מתכונים" Style="{StaticResource SectionTitle}" />
-                <Border Style="{StaticResource GroupCard}" Padding="16,18,16,16">
-                    <VerticalStackLayout Spacing="10">
-                        <Label Text="תזונה" Style="{StaticResource RowHeadline}" />
-                        <FlexLayout Direction="Row" Wrap="Wrap">
-                            <Button Text="טבעוני" Style="{StaticResource ChipButton}" />
-                            <Button Text="צמחוני" Style="{StaticResource ChipButton}" />
-                            <Button Text="ללא גלוטן" Style="{StaticResource ChipButton}" />
-                            <Button Text="כשר" Style="{StaticResource ChipButton}" />
-                        </FlexLayout>
-                        <BoxView Style="{StaticResource Separator}" Margin="0,2,0,6" />
-                        <Label Text="זמן הכנה מרבי: 60 דקות" Style="{StaticResource RowHeadline}" />
-                        <Slider Minimum="5" Maximum="120" Value="60" MinimumHeightRequest="44" SemanticProperties.Description="זמן הכנה מרבי בדקות" />
-                        <BoxView Style="{StaticResource Separator}" Margin="0,2,0,6" />
-                        <Label Text="רמת קושי" Style="{StaticResource RowHeadline}" />
-                        <Border Style="{StaticResource SegmentTrack}">
-                            <Grid ColumnDefinitions="*,*,*">
-                                <Button Text="קל" Style="{StaticResource SegmentButton}" />
-                                <Button Grid.Column="1" Text="בינוני" Style="{StaticResource SegmentButton}" />
-                                <Button Grid.Column="2" Text="קשה" Style="{StaticResource SegmentButton}" />
+            <Border Style="{StaticResource SegmentTrack}">
+                <Grid ColumnDefinitions="*,*">
+                    <Border Grid.Column="0" StrokeThickness="0" BackgroundColor="Transparent" StrokeShape="RoundRectangle 20" MinimumHeightRequest="40">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SearchByNameCommand}" />
+                        </Border.GestureRecognizers>
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding ByName}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SegmentSelectedLight}, Dark={StaticResource SegmentSelectedDark}}" />
+                                <Setter Property="SemanticProperties.Hint" Value="נבחר" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Label Text="לפי שם או מצרך" Style="{StaticResource RowTitle}" FontSize="15" HorizontalOptions="Center" />
+                    </Border>
+                    <Border Grid.Column="1" StrokeThickness="0" BackgroundColor="Transparent" StrokeShape="RoundRectangle 20" MinimumHeightRequest="40">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SearchByPantryCommand}" />
+                        </Border.GestureRecognizers>
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding ByPantry}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SegmentSelectedLight}, Dark={StaticResource SegmentSelectedDark}}" />
+                                <Setter Property="SemanticProperties.Hint" Value="נבחר" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Label Text="לפי מה שיש בבית" Style="{StaticResource RowTitle}" FontSize="15" HorizontalOptions="Center" />
+                    </Border>
+                </Grid>
+            </Border>
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="{Binding CountText}" IsVisible="{Binding IsReady}" Style="{StaticResource PageSubtitle}" VerticalOptions="Center" />
+                <Button Grid.Column="1" Text="{Binding FilterText}" Command="{Binding ToggleFilterCommand}" Style="{StaticResource SmallButton}" SemanticProperties.Hint="פותח וסוגר את אפשרויות הסינון" />
+            </Grid>
+        </VerticalStackLayout>
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Results}" SelectionMode="None" IsVisible="{Binding ShowsResults}">
+            <CollectionView.Header>
+                <VerticalStackLayout Padding="20,0" Spacing="12">
+                    <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" Color="{StaticResource Primary}" SemanticProperties.Description="טוען" />
+                    <VerticalStackLayout Spacing="12" IsVisible="{Binding HasMessage}">
+                        <Label Text="{Binding Message}" Style="{StaticResource BodyText}" />
+                        <Button Text="נסו שוב" Command="{Binding LoadCommand}" Style="{StaticResource SmallButton}" HorizontalOptions="Start" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="12" IsVisible="{Binding HasNoResults}">
+                        <Label Text="{Binding EmptyText}" Style="{StaticResource BodyText}" />
+                        <Button Text="איפוס הסינון" Command="{Binding ResetCommand}" IsVisible="{Binding HasFilters}" Style="{StaticResource SmallButton}" HorizontalOptions="Start" />
+                        <Button Text="למזווה שלי" Command="{Binding OpenPantryCommand}" IsVisible="{Binding ByPantry}" Style="{StaticResource SmallButton}" HorizontalOptions="Start" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:RecipeListRow">
+                    <Grid Padding="20,0,20,8">
+                        <Border Style="{StaticResource GroupCard}" Padding="12" SemanticProperties.Description="{Binding Recipe.Title}" SemanticProperties.Hint="פותח את המתכון">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Recipe.OpenCommand}" CommandParameter="{Binding Recipe}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                <Border Style="{StaticResource DishThumb}" Background="{Binding Recipe.Background}">
+                                    <Grid>
+                                        <Label Text="{Binding Recipe.Emoji}" FontSize="30" FontAutoScalingEnabled="False" IsVisible="{Binding Recipe.HasNoPhoto}" HorizontalOptions="Center" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                                        <Image Source="{Binding Recipe.Photo}" Aspect="AspectFill" />
+                                    </Grid>
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                    <Label Text="{Binding Recipe.Title}" Style="{StaticResource RowHeadline}" LineBreakMode="TailTruncation" MaxLines="2" />
+                                    <Label Text="{Binding Recipe.Details}" Style="{StaticResource RowDetail}" />
+                                    <Label Text="{Binding Note}" IsVisible="{Binding HasNote}" Style="{StaticResource RowDetail}" TextColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                </VerticalStackLayout>
                             </Grid>
                         </Border>
-                        <BoxView Style="{StaticResource Separator}" Margin="0,10,0,6" />
-                        <Label Text="מטבח" Style="{StaticResource RowHeadline}" />
-                        <FlexLayout Direction="Row" Wrap="Wrap">
-                            <Button Text="איטלקי" Style="{StaticResource ChipButton}" />
-                            <Button Text="אסייתי" Style="{StaticResource ChipButton}" />
-                            <Button Text="ים תיכוני" Style="{StaticResource ChipButton}" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <Grid Grid.Row="1" RowDefinitions="*,Auto" IsVisible="{Binding IsFilterOpen}">
+            <ScrollView>
+                <Border Style="{StaticResource GroupCard}" Padding="16,18,16,16" Margin="20,0,20,12" VerticalOptions="Start">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="תזונה" Style="{StaticResource RowHeadline}" />
+                        <FlexLayout Direction="Row" Wrap="Wrap" BindableLayout.ItemsSource="{Binding Diets}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:FilterChip">
+                                    <Button Text="{Binding Text}" Command="{Binding ToggleCommand}" Style="{StaticResource ChipButton}">
+                                        <Button.Triggers>
+                                            <DataTrigger TargetType="Button" Binding="{Binding IsOn}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentTintLight}, Dark={StaticResource AccentTintDark}}" />
+                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                            </DataTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
                         </FlexLayout>
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,8,0,0">
-                            <Button Text="החלת סינון" Style="{StaticResource PrimaryButton}" />
-                            <Button Grid.Column="1" Text="איפוס" Style="{StaticResource OutlineButton}" />
-                        </Grid>
+                        <Label Text="מחושב לפי המצרכים. באלרגיה או בכשרות, בדקו גם את האריזות" Style="{StaticResource RowDetail}" />
+                        <BoxView Style="{StaticResource Separator}" Margin="0,6,0,6" />
+                        <Label Text="{Binding TimeText}" Style="{StaticResource RowHeadline}" />
+                        <Slider Minimum="5" Maximum="{x:Static vm:FilterAndSearchVm.NoTimeLimit}" Value="{Binding MaxMinutes}" MinimumHeightRequest="44" SemanticProperties.Description="{Binding TimeText}" />
+                        <BoxView Style="{StaticResource Separator}" Margin="0,6,0,6" />
+                        <Label Text="רמת קושי" Style="{StaticResource RowHeadline}" />
+                        <Border Style="{StaticResource SegmentTrack}">
+                            <Grid ColumnDefinitions="*,*,*,*">
+                                <Border Grid.Column="0" StrokeThickness="0" BackgroundColor="Transparent" StrokeShape="RoundRectangle 20" MinimumHeightRequest="40">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding SelectAnyDifficultyCommand}" />
+                                    </Border.GestureRecognizers>
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsAnyDifficulty}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SegmentSelectedLight}, Dark={StaticResource SegmentSelectedDark}}" />
+                                            <Setter Property="SemanticProperties.Hint" Value="נבחר" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Label Text="הכול" Style="{StaticResource RowTitle}" FontSize="15" HorizontalOptions="Center" />
+                                </Border>
+                                <Border Grid.Column="1" StrokeThickness="0" BackgroundColor="Transparent" StrokeShape="RoundRectangle 20" MinimumHeightRequest="40">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding SelectDifficultyCommand}" CommandParameter="{x:Static models:RecipeDifficulty.Easy}" />
+                                    </Border.GestureRecognizers>
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsEasy}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SegmentSelectedLight}, Dark={StaticResource SegmentSelectedDark}}" />
+                                            <Setter Property="SemanticProperties.Hint" Value="נבחר" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Label Text="קל" Style="{StaticResource RowTitle}" FontSize="15" HorizontalOptions="Center" />
+                                </Border>
+                                <Border Grid.Column="2" StrokeThickness="0" BackgroundColor="Transparent" StrokeShape="RoundRectangle 20" MinimumHeightRequest="40">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding SelectDifficultyCommand}" CommandParameter="{x:Static models:RecipeDifficulty.Medium}" />
+                                    </Border.GestureRecognizers>
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsMedium}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SegmentSelectedLight}, Dark={StaticResource SegmentSelectedDark}}" />
+                                            <Setter Property="SemanticProperties.Hint" Value="נבחר" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Label Text="בינוני" Style="{StaticResource RowTitle}" FontSize="15" HorizontalOptions="Center" />
+                                </Border>
+                                <Border Grid.Column="3" StrokeThickness="0" BackgroundColor="Transparent" StrokeShape="RoundRectangle 20" MinimumHeightRequest="40">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding SelectDifficultyCommand}" CommandParameter="{x:Static models:RecipeDifficulty.Hard}" />
+                                    </Border.GestureRecognizers>
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsHard}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SegmentSelectedLight}, Dark={StaticResource SegmentSelectedDark}}" />
+                                            <Setter Property="SemanticProperties.Hint" Value="נבחר" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Label Text="קשה" Style="{StaticResource RowTitle}" FontSize="15" HorizontalOptions="Center" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                        <BoxView Style="{StaticResource Separator}" Margin="0,6,0,6" />
+                        <Label Text="מטבח" Style="{StaticResource RowHeadline}" />
+                        <FlexLayout Direction="Row" Wrap="Wrap" BindableLayout.ItemsSource="{Binding Cuisines}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:FilterChip">
+                                    <Button Text="{Binding Text}" Command="{Binding ToggleCommand}" Style="{StaticResource ChipButton}">
+                                        <Button.Triggers>
+                                            <DataTrigger TargetType="Button" Binding="{Binding IsOn}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentTintLight}, Dark={StaticResource AccentTintDark}}" />
+                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                            </DataTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
                     </VerticalStackLayout>
                 </Border>
-            </VerticalStackLayout>
-            <VerticalStackLayout Spacing="12">
-                <Label Text="מתכונים מומלצים" Style="{StaticResource SectionTitle}" />
-                <Border Style="{StaticResource GroupCard}" Padding="12">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                        <Border Style="{StaticResource DishThumb}" Background="{StaticResource DishGreen}">
-                            <Label Text="🥗" FontSize="30" HorizontalOptions="Center" VerticalOptions="Center" />
-                        </Border>
-                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
-                            <Label Text="סלט ישראלי קצוץ" Style="{StaticResource RowHeadline}" />
-                            <Label Text="10 דקות · קל · צמחוני" Style="{StaticResource RowDetail}" />
-                        </VerticalStackLayout>
-                    </Grid>
-                </Border>
-                <Border Style="{StaticResource GroupCard}" Padding="12">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                        <Border Style="{StaticResource DishThumb}" Background="{StaticResource DishRed}">
-                            <Label Text="🍝" FontSize="30" HorizontalOptions="Center" VerticalOptions="Center" />
-                        </Border>
-                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
-                            <Label Text="פסטה ברוטב עגבניות" Style="{StaticResource RowHeadline}" />
-                            <Label Text="25 דקות · קל · איטלקי" Style="{StaticResource RowDetail}" />
-                        </VerticalStackLayout>
-                    </Grid>
-                </Border>
-            </VerticalStackLayout>
-        </VerticalStackLayout>
-    </ScrollView>
+            </ScrollView>
+            <Grid Grid.Row="1" ColumnDefinitions="2*,*" ColumnSpacing="12" Padding="20,8,20,20">
+                <Button Text="{Binding ShowText}" Command="{Binding ToggleFilterCommand}" Style="{StaticResource PrimaryButton}" />
+                <Button Grid.Column="1" Text="איפוס" Command="{Binding ResetCommand}" IsEnabled="{Binding HasFilters}" Style="{StaticResource OutlineButton}" />
+            </Grid>
+        </Grid>
+    </Grid>
 </ContentPage>

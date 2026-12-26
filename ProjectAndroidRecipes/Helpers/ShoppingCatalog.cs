@@ -5,6 +5,10 @@ namespace ProjectAndroidRecipes.Helpers;
 public static class ShoppingCatalog
 {
     public const string OtherDepartment = "אחר";
+    public const string MeatDepartment = "בשר, עוף ודגים";
+
+    private static readonly string[] NonFoodDepartments =
+        ["ניקיון ובית", "טיפוח והיגיינה", "תינוקות", "חיות מחמד"];
 
     private static readonly (string Department, string[] Items)[] Catalog =
     [
@@ -17,7 +21,7 @@ public static class ShoppingCatalog
         ("מוצרי חלב וביצים", [
             "חלב", "חלב סויה", "חלב שקדים", "ביצים", "חמאה", "גבינה", "גבינה לבנה", "גבינה צהובה", "גבינת שמנת", "גבינה בולגרית",
             "קוטג'", "מוצרלה", "פרמזן", "פטה", "שמנת מתוקה", "שמנת חמוצה", "יוגורט", "לבנה", "מעדן חלב", "מרגרינה"]),
-        ("בשר, עוף ודגים", [
+        (MeatDepartment, [
             "עוף", "חזה עוף", "כרעיים", "כנפיים", "עוף שלם", "שניצל", "בשר", "בשר טחון", "סטייק", "אנטריקוט", "צלי בקר", "כבש", "הודו",
             "נקניקיות", "נקניק", "פסטרמה", "קבב", "המבורגר", "סלמון", "דג", "פילה אמנון", "דניס"]),
         ("לחם ומאפים", [
@@ -54,12 +58,13 @@ public static class ShoppingCatalog
         .ToList();
 
     // Best matches first: starts with the text, then a later word starts with it, then contains it.
-    public static List<string> Suggest(string? text, int max)
+    public static List<string> Suggest(string? text, int max, bool foodOnly = false)
     {
         string query = Normalize(text);
         if (query.Length == 0) return [];
 
         return Entries
+            .Where(e => !foodOnly || IsFood(e.Department))
             .Select(e => (e.Name, Rank: Rank(e.Normalized, query)))
             .Where(m => m.Rank < 3)
             .OrderBy(m => m.Rank)
@@ -72,16 +77,49 @@ public static class ShoppingCatalog
     // Exact item first, then the longest known item found inside the name ("חלב תנובה" -> "חלב").
     public static string GetDepartment(string? name)
     {
+        return FindEntry(name)?.Department ?? OtherDepartment;
+    }
+
+    // Foods that contain the name of another item but are not that item.
+    private static readonly List<(string Name, string[] Stems)> LookAlikes =
+        new[]
+        {
+            "חלב קוקוס", "שמן שומשום", "חומץ אורז", "אטריות אורז", "דפי לזניה", "ציר עוף", "ציר ירקות", "ציר בקר",
+            "אבקת קארי", "משחת קארי", "רוטב בשמל", "שעועית ירוקה", "צ'יפס טורטייה"
+        }.Select(n => (n, Stems(n))).ToList();
+
+    // Whether an item people have at home is the one the recipe asks for: "ביצים" is "ביצה",
+    // but "חלב" is not "חלב קוקוס".
+    public static bool IsSameFood(string? home, string? ingredient) => FoodName(home) == FoodName(ingredient);
+
+    private static string FoodName(string? name)
+    {
+        string[] stems = Stems(name);
+        return LookAlikes.FirstOrDefault(l => l.Stems.All(stems.Contains)).Name
+            ?? FindEntry(name)?.Name
+            ?? string.Join(' ', stems);
+    }
+
+    // Whether every word of the search is in the text. Works while typing, and with singular or plural.
+    public static bool Contains(string? text, string? search)
+    {
+        string normalized = Normalize(text);
+        string[] stems = Stems(text);
+        return Words(search).All(w => normalized.Contains(w, StringComparison.Ordinal) || stems.Contains(Stem(w)));
+    }
+
+    private static Entry? FindEntry(string? name)
+    {
         string normalized = Normalize(name);
         var exact = Entries.FirstOrDefault(e => e.Normalized == normalized);
-        if (exact != null) return exact.Department;
+        if (exact != null) return exact;
 
         string[] words = Stems(name);
         return Entries
             .Where(e => e.Stems.All(s => words.Contains(s)))
             .OrderByDescending(e => e.Stems.Length)
             .ThenByDescending(e => e.Normalized.Length)
-            .FirstOrDefault()?.Department ?? OtherDepartment;
+            .FirstOrDefault();
     }
 
     public static int GetDepartmentOrder(string department)
@@ -89,6 +127,9 @@ public static class ShoppingCatalog
         int index = Array.FindIndex(Catalog, d => d.Department == department);
         return index < 0 ? Catalog.Length : index;
     }
+
+    // Unknown items count as food, so nothing edible gets hidden.
+    public static bool IsFood(string? department) => !NonFoodDepartments.Contains(department);
 
     public static bool IsSameItem(string? a, string? b) => Normalize(a) == Normalize(b);
 
@@ -106,7 +147,10 @@ public static class ShoppingCatalog
             .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
     private static string[] Stems(string? text) =>
-        Normalize(text).Split([' ', ',', '-', '(', ')'], StringSplitOptions.RemoveEmptyEntries).Select(Stem).ToArray();
+        Words(text).Select(Stem).ToArray();
+
+    public static string[] Words(string? text) =>
+        Normalize(text).Split([' ', ',', '-', '(', ')'], StringSplitOptions.RemoveEmptyEntries);
 
     // Drops singular/plural endings so "עגבניה" matches "עגבניות".
     private static string Stem(string word)

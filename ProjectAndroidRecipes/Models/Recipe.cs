@@ -2,12 +2,17 @@ namespace ProjectAndroidRecipes.Models;
 
 public class Recipe
 {
+    // An ImageUrl that starts with this is a picture that comes with the app, from Resources/Photos.
+    public const string AppPhoto = "app:";
+
     public string Id { get; set; } 
     public string AuthorId { get; set; } = string.Empty;
     public string AuthorName { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
     public string? Description { get; set; }
     public string? ImageUrl { get; set; }
+    // Shown when the recipe has no photo.
+    public string? Emoji { get; set; }
     public int PreparationTimeMinutes { get; set; }
     public int Servings { get; set; } = 1;
     public RecipeDifficulty Difficulty { get; set; }

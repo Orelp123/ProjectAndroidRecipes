@@ -8,8 +8,6 @@ namespace ProjectAndroidRecipes.ViewModels
 {
     public partial class ShopingListVm : ObservableObject
     {
-        private const int MaxSuggestions = 5;
-
         private readonly FireBaseServices data;
         private readonly List<ShoppingRow> rows = [];
         // Loading, adding and deleting run one at a time so they don't overwrite each other.
@@ -30,26 +28,8 @@ namespace ProjectAndroidRecipes.ViewModels
 
         public bool HasSuggestions => Suggestions.Count > 0;
 
-        partial void OnNewItemTextChanged(string value)
-        {
-            string typed = value?.Trim() ?? string.Empty;
-            if (typed.Length == 0)
-            {
-                Suggestions = [];
-                return;
-            }
-
-            var names = ShoppingCatalog.Suggest(typed, MaxSuggestions);
-            var list = names
-                .Select(n => new ShoppingSuggestion(n, n, ShoppingCatalog.GetDepartment(n), AddItemCommand))
-                .ToList();
-
-            // Not a known item: offer to add exactly what was typed.
-            if (!names.Any(n => ShoppingCatalog.IsSameItem(n, typed)))
-                list.Add(new ShoppingSuggestion(typed, $"הוסף \"{typed}\"", ShoppingCatalog.GetDepartment(typed), AddItemCommand));
-
-            Suggestions = list;
-        }
+        partial void OnNewItemTextChanged(string value) =>
+            Suggestions = ShoppingSuggestion.Create(value, AddItemCommand);
 
         [RelayCommand]
         private async Task Load()
@@ -127,7 +107,7 @@ namespace ProjectAndroidRecipes.ViewModels
                 bool allDeleted = true;
                 foreach (var row in toDelete)
                 {
-                    if (await data.DeleteShoppingItemAsync(GlobalConst.CollectionShoppingListItem, row.Item.Id))
+                    if (await data.DeleteItemAsync(GlobalConst.CollectionShoppingListItem, row.Item.Id))
                         rows.RemoveAll(r => r.Item.Id == row.Item.Id);
                     else
                         allDeleted = false;

@@ -5,6 +5,7 @@
     x:Class="ProjectAndroidRecipes.Views.RecipeEditingPage"
     xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
     xmlns:models="clr-namespace:ProjectAndroidRecipes.Models"
+    xmlns:views="clr-namespace:ProjectAndroidRecipes.Views"
     x:DataType="vm:RecipeEditingVm"
     Title=""
     FlowDirection="RightToLeft">
@@ -17,10 +18,44 @@
         <!-- תוכן נגלל: שדות, מרכיבים, שלבים, תחתית -->
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Padding="20,4,20,40" Spacing="24">
-                <!-- שדות: העלאת תמונה -->
+                <!-- איך המתכון ייראה: אמוג'י או תמונה -->
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="תמונה" Style="{StaticResource GroupHeader}" />
-                    <Border Style="{StaticResource GroupCard}" HeightRequest="200">
+                    <Label Text="איך המתכון ייראה" Style="{StaticResource GroupHeader}" />
+                    <Border Style="{StaticResource SegmentTrack}">
+                        <Grid ColumnDefinitions="*,*">
+                            <Border Grid.Column="0" StrokeThickness="0" BackgroundColor="Transparent" StrokeShape="RoundRectangle 20" MinimumHeightRequest="40">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding UseEmojiCommand}" />
+                                </Border.GestureRecognizers>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding UsesEmoji}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SegmentSelectedLight}, Dark={StaticResource SegmentSelectedDark}}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Label Text="אמוג'י" Style="{StaticResource RowTitle}" FontSize="15" HorizontalOptions="Center" />
+                            </Border>
+                            <Border Grid.Column="1" StrokeThickness="0" BackgroundColor="Transparent" StrokeShape="RoundRectangle 20" MinimumHeightRequest="40">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding UsePhotoCommand}" />
+                                </Border.GestureRecognizers>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding UsesPhoto}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SegmentSelectedLight}, Dark={StaticResource SegmentSelectedDark}}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Label Text="תמונה" Style="{StaticResource RowTitle}" FontSize="15" HorizontalOptions="Center" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource GroupCard}" IsVisible="{Binding UsesEmoji}">
+                        <VerticalStackLayout>
+                            <Grid HeightRequest="140" Background="{StaticResource DishWarm}">
+                                <Label Text="{Binding EmojiPicker.Shown}" FontSize="80" FontAutoScalingEnabled="False" HorizontalOptions="Center" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                            </Grid>
+                            <views:EmojiGrid Padding="8,12" BindingContext="{Binding EmojiPicker}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource GroupCard}" HeightRequest="200" IsVisible="{Binding UsesPhoto}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding AddPhotoCommand}" />
                         </Border.GestureRecognizers>

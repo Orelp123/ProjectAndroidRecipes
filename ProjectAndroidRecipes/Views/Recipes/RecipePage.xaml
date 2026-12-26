@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ProjectAndroidRecipes.Views.RecipePage"
+    xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
+    xmlns:views="clr-namespace:ProjectAndroidRecipes.Views"
+    x:DataType="vm:RecipeVm"
+    Title=""
+    Shell.NavBarIsVisible="False"
+    SafeAreaEdges="Container"
+    FlowDirection="RightToLeft">
+    <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="Auto,*,Auto" Padding="20,8">
+            <Button Command="{Binding CloseCommand}" Style="{StaticResource BackButton}" />
+            <ImageButton
+                Grid.Column="2"
+                Source="{Binding Recipe.SaveIcon}"
+                Command="{Binding SaveToCollectionCommand}"
+                BackgroundColor="Transparent"
+                WidthRequest="48"
+                HeightRequest="48"
+                Padding="10"
+                SemanticProperties.Description="{Binding Recipe.SaveText}" />
+        </Grid>
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20,8,20,40" Spacing="28">
+                <views:RecipeDetailsView BindingContext="{Binding Recipe}" />
+                <Button Text="{Binding CookedText}" Command="{Binding ToggleCookedCommand}" Style="{StaticResource SecondaryButton}" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

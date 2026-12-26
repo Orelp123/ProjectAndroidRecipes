@@ -9,6 +9,9 @@ public class User
     public string? DisplayName { get; set; }
     public string? Bio { get; set; }
     public string? ProfileImageUrl { get; set; }
+    // Shown as the profile picture.
+    public string? AvatarEmoji { get; set; }
+    public List<string> CookedRecipeIds { get; set; } = [];
     public UserRole Role { get; set; } = UserRole.User;
     public UserStatus Status { get; set; } = UserStatus.Active;
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;

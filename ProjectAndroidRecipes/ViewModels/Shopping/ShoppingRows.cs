@@ -1,18 +1,39 @@
-using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using ProjectAndroidRecipes.Helpers;
 using ProjectAndroidRecipes.Models;
 
 namespace ProjectAndroidRecipes.ViewModels
 {
     // One line in the suggestions box under the "add item" field.
-    public record ShoppingSuggestion(string Name, string Text, string Department, ICommand AddCommand);
+    public record ShoppingSuggestion(string Name, string Text, string Department, IAsyncRelayCommand<string?> AddCommand)
+    {
+        private const int MaxSuggestions = 5;
+
+        public static List<ShoppingSuggestion> Create(string? text, IAsyncRelayCommand<string?> addCommand, bool foodOnly = false)
+        {
+            string typed = text?.Trim() ?? string.Empty;
+            if (typed.Length == 0) return [];
+
+            var names = ShoppingCatalog.Suggest(typed, MaxSuggestions, foodOnly);
+            var list = names
+                .Select(n => new ShoppingSuggestion(n, n, ShoppingCatalog.GetDepartment(n), addCommand))
+                .ToList();
+
+            // Not a known item: offer to add exactly what was typed.
+            if (!names.Any(n => ShoppingCatalog.IsSameItem(n, typed)))
+                list.Add(new ShoppingSuggestion(typed, $"הוסף \"{typed}\"", ShoppingCatalog.GetDepartment(typed), addCommand));
+
+            return list;
+        }
+    }
 
     // One item in the list.
     public class ShoppingRow : ObservableObject
     {
         private readonly Action<ShoppingRow> checkedChanged;
 
-        public ShoppingRow(ShoppingListItem item, ICommand deleteCommand, Action<ShoppingRow> checkedChanged)
+        public ShoppingRow(ShoppingListItem item, IAsyncRelayCommand<ShoppingRow> deleteCommand, Action<ShoppingRow> checkedChanged)
         {
             Item = item;
             DeleteCommand = deleteCommand;
@@ -20,7 +41,7 @@ namespace ProjectAndroidRecipes.ViewModels
         }
 
         public ShoppingListItem Item { get; }
-        public ICommand DeleteCommand { get; }
+        public IAsyncRelayCommand<ShoppingRow> DeleteCommand { get; }
         public string Name => Item.Name;
         public string QuantityDisplay => Item.Quantity.ToString("0.##");
 

@@ -15,6 +15,7 @@ namespace ProjectAndroidRecipes.ViewModels
         private const string PickPhotoOption = "בחר מהגלריה";
 
         private readonly FireBaseServices data;
+        private readonly UserSession session;
         private byte[]? photoBytes;
 
         [ObservableProperty]
@@ -32,10 +33,15 @@ namespace ProjectAndroidRecipes.ViewModels
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(HasNoPhoto))]
         private ImageSource? _photo;
+        // The recipe is shown with an emoji or with a photo. Switching keeps both, and only the chosen one is saved.
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(UsesEmoji))]
+        private bool _usesPhoto;
 
-        public RecipeEditingVm(FireBaseServices db)
+        public RecipeEditingVm(FireBaseServices db, UserSession userSession)
         {
             data = db;
+            session = userSession;
             Steps.CollectionChanged += (_, _) => RenumberSteps();
             ClearForm();
         }
@@ -43,6 +49,8 @@ namespace ProjectAndroidRecipes.ViewModels
         public string PageTitle => "הוספת מתכון";
         public string SubmitButtonText => "פרסם";
         public bool HasNoPhoto => Photo == null;
+        public bool UsesEmoji => !UsesPhoto;
+        public EmojiPickerVm EmojiPicker { get; } = new(EmojiPickerVm.Food, "🍲");
 
         public List<string> Categories { get; } =
         [
@@ -55,6 +63,12 @@ namespace ProjectAndroidRecipes.ViewModels
 
         [RelayCommand]
         private void SelectDifficulty(RecipeDifficulty difficulty) => Difficulty = difficulty;
+
+        [RelayCommand]
+        private void UseEmoji() => UsesPhoto = false;
+
+        [RelayCommand]
+        private void UsePhoto() => UsesPhoto = true;
 
         [RelayCommand]
         private void AddIngredient() => Ingredients.Add(new IngredientRow());
@@ -137,6 +151,7 @@ namespace ProjectAndroidRecipes.ViewModels
 
         private async Task SaveRecipe(RecipeStatus status)
         {
+            if (!await session.RequireSignInAsync("כדי שהמתכון יופיע בפרופיל שלכם. מה שמילאתם יישאר כאן")) return;
             if (string.IsNullOrWhiteSpace(Name))
             {
                 await ShowAlert("חסר שם", "הקלד שם למתכון");
@@ -190,9 +205,12 @@ namespace ProjectAndroidRecipes.ViewModels
 
             var recipe = new Recipe
             {
+                AuthorId = session.UserId,
+                AuthorName = session.UserName,
                 Title = Name.Trim(),
                 Description = Description?.Trim(),
-                ImageUrl = photoBytes == null ? null : $"data:image/jpeg;base64,{Convert.ToBase64String(photoBytes)}",
+                ImageUrl = photoBytes == null || !UsesPhoto ? null : $"data:image/jpeg;base64,{Convert.ToBase64String(photoBytes)}",
+                Emoji = EmojiPicker.Selected,
                 PreparationTimeMinutes = minutes,
                 Servings = servings,
                 Difficulty = Difficulty,
@@ -233,6 +251,8 @@ namespace ProjectAndroidRecipes.ViewModels
             SelectedCategory = null;
             photoBytes = null;
             Photo = null;
+            UsesPhoto = false;
+            EmojiPicker.Selected = null;
             Ingredients.Clear();
             Steps.Clear();
             Ingredients.Add(new IngredientRow());

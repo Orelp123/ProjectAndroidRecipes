@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ProjectAndroidRecipes.Views.AdminPage"
+    xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
+    x:DataType="vm:AdminVm"
+    Title=""
+    FlowDirection="RightToLeft">
+    <Grid RowDefinitions="Auto,*">
+        <!-- כותרת ובורר: תמיד רואים חלק אחד בלבד -->
+        <VerticalStackLayout Grid.Row="0" Padding="20,4,20,12" Spacing="16">
+            <Label Text="ניהול" Style="{StaticResource LargeTitle}" />
+            <Border Style="{StaticResource SegmentTrack}">
+                <Grid ColumnDefinitions="*,1.25*,*,*">
+                    <Button Grid.Column="0" Text="סקירה" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:AdminSection.Overview}" Style="{StaticResource SegmentButton}" Padding="2,4">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsOverview}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SegmentSelectedLight}, Dark={StaticResource SegmentSelectedDark}}" />
+                                <Setter Property="FontAttributes" Value="Bold" />
+                                <Setter Property="SemanticProperties.Hint" Value="מוצג עכשיו" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button Grid.Column="1" Text="משתמשים" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:AdminSection.Users}" Style="{StaticResource SegmentButton}" Padding="2,4">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsUsers}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SegmentSelectedLight}, Dark={StaticResource SegmentSelectedDark}}" />
+                                <Setter Property="FontAttributes" Value="Bold" />
+                                <Setter Property="SemanticProperties.Hint" Value="מוצג עכשיו" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button Grid.Column="2" Text="דיווחים" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:AdminSection.Reports}" Style="{StaticResource SegmentButton}" Padding="2,4">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsReports}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SegmentSelectedLight}, Dark={StaticResource SegmentSelectedDark}}" />
+                                <Setter Property="FontAttributes" Value="Bold" />
+                                <Setter Property="SemanticProperties.Hint" Value="מוצג עכשיו" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button Grid.Column="3" Text="הגדרות" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:AdminSection.Settings}" Style="{StaticResource SegmentButton}" Padding="2,4">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsSettings}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SegmentSelectedLight}, Dark={StaticResource SegmentSelectedDark}}" />
+                                <Setter Property="FontAttributes" Value="Bold" />
+                                <Setter Property="SemanticProperties.Hint" Value="מוצג עכשיו" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+
+        <!-- סקירה: ארבעה מספרים, וכל שורה פותחת את המקום המתאים -->
+        <ScrollView Grid.Row="1" IsVisible="{Binding IsOverview}">
+            <VerticalStackLayout Padding="20,12,20,40" Spacing="28">
+                <Border Style="{StaticResource GroupCard}">
+                    <VerticalStackLayout>
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" Padding="16,8" MinimumHeightRequest="60" BackgroundColor="Transparent" SemanticProperties.Description="{Binding OpenReportCount, StringFormat='דיווחים פתוחים, {0}'}">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:AdminSection.Reports}" />
+                            </Grid.GestureRecognizers>
+                            <Image Source="ic_flag.png" WidthRequest="24" HeightRequest="24" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="דיווחים פתוחים" Style="{StaticResource RowTitle}" />
+                            <Label Grid.Column="2" Text="{Binding OpenReportCount}" Style="{StaticResource RowHeadline}" VerticalOptions="Center" />
+                            <Image Grid.Column="3" Style="{StaticResource Chevron}" />
+                        </Grid>
+                        <BoxView Style="{StaticResource Separator}" Margin="52,0,0,0" />
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" Padding="16,8" MinimumHeightRequest="60" BackgroundColor="Transparent" SemanticProperties.Description="{Binding PendingRecipeCount, StringFormat='מתכונים שממתינים לאישור, {0}'}">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenRecipesCommand}" />
+                            </Grid.GestureRecognizers>
+                            <Image Source="ic_shield.png" WidthRequest="24" HeightRequest="24" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="מתכונים שממתינים לאישור" Style="{StaticResource RowTitle}" />
+                            <Label Grid.Column="2" Text="{Binding PendingRecipeCount}" Style="{StaticResource RowHeadline}" VerticalOptions="Center" />
+                            <Image Grid.Column="3" Style="{StaticResource Chevron}" />
+                        </Grid>
+                        <BoxView Style="{StaticResource Separator}" Margin="52,0,0,0" />
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" Padding="16,8" MinimumHeightRequest="60" BackgroundColor="Transparent" SemanticProperties.Description="{Binding UserCount, StringFormat='משתמשים, {0}'}">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:AdminSection.Users}" />
+                            </Grid.GestureRecognizers>
+                            <Image Source="ic_people.png" WidthRequest="24" HeightRequest="24" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="משתמשים" Style="{StaticResource RowTitle}" />
+                            <Label Grid.Column="2" Text="{Binding UserCount}" Style="{StaticResource RowHeadline}" VerticalOptions="Center" />
+                            <Image Grid.Column="3" Style="{StaticResource Chevron}" />
+                        </Grid>
+                        <BoxView Style="{StaticResource Separator}" Margin="52,0,0,0" />
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" Padding="16,8" MinimumHeightRequest="60" BackgroundColor="Transparent" SemanticProperties.Description="{Binding RecipeCount, StringFormat='מתכונים, {0}'}">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenRecipesCommand}" />
+                            </Grid.GestureRecognizers>
+                            <Image Source="ic_book.png" WidthRequest="24" HeightRequest="24" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="מתכונים" Style="{StaticResource RowTitle}" />
+                            <Label Grid.Column="2" Text="{Binding RecipeCount}" Style="{StaticResource RowHeadline}" VerticalOptions="Center" />
+                            <Image Grid.Column="3" Style="{StaticResource Chevron}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="פעילות אחרונה" Style="{StaticResource GroupHeader}" />
+                    <Border Style="{StaticResource GroupCard}" Padding="16,6">
+                        <VerticalStackLayout>
+                            <Label Text="אין פעילות חדשה להצגה" Style="{StaticResource RowDetail}" Margin="0,10" IsVisible="{Binding HasNoActivity}" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Activity}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:AdminActivity">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,10">
+                                            <Label Text="{Binding Text}" Style="{StaticResource BodyText}" LineBreakMode="TailTruncation" MaxLines="1" />
+                                            <Label Grid.Column="1" Text="{Binding When}" Style="{StaticResource RowDetail}" VerticalOptions="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- משתמשים -->
+        <ScrollView Grid.Row="1" IsVisible="{Binding IsUsers}">
+            <VerticalStackLayout Padding="20,12,20,40" Spacing="16">
+                <Border Style="{StaticResource SearchBorder}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                        <Image Source="ic_search_gray.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                        <Entry Grid.Column="1" Text="{Binding UserSearchText}" IsTextPredictionEnabled="False" Placeholder="חיפוש לפי שם או אימייל" Style="{StaticResource FieldEntry}" />
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource FieldBorder}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Picker Title="סינון לפי סטטוס" SelectedIndex="{Binding UserFilterIndex}">
+                            <Picker.Items>
+                                <x:String>כל המשתמשים</x:String>
+                                <x:String>פעילים</x:String>
+                                <x:String>מושעים</x:String>
+                                <x:String>חסומים</x:String>
+                            </Picker.Items>
+                        </Picker>
+                        <Image Grid.Column="1" Source="ic_updown.png" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" InputTransparent="True" />
+                    </Grid>
+                </Border>
+                <Label Text="לא נמצאו משתמשים" Style="{StaticResource HintLabel}" IsVisible="{Binding HasNoUsers}" />
+                <Border Style="{StaticResource GroupCard}" IsVisible="{Binding HasUsers}">
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding UserRows}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AdminUserRow">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,10">
+                                    <Border StrokeThickness="0" StrokeShape="RoundRectangle 20" WidthRequest="40" HeightRequest="40" Padding="9" VerticalOptions="Center" BackgroundColor="{StaticResource TileGray}">
+                                        <Image Source="ic_person_white.png" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                        <Label Text="{Binding Name}" Style="{StaticResource RowHeadline}" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding Email}" Style="{StaticResource RowDetail}" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding StatusText}" Style="{StaticResource RowDetail}" FontAttributes="Bold" IsVisible="{Binding HasStatus}" />
+                                    </VerticalStackLayout>
+                                    <Button Grid.Column="2" Text="פרטים" Command="{Binding DetailsCommand}" CommandParameter="{Binding .}" SemanticProperties.Description="{Binding DetailsHint}" Style="{StaticResource SmallButton}" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- דיווחים -->
+        <ScrollView Grid.Row="1" IsVisible="{Binding IsReports}">
+            <VerticalStackLayout Padding="20,12,20,40" Spacing="16">
+                <Border Style="{StaticResource FieldBorder}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Picker Title="סוג דיווח" SelectedIndex="{Binding ReportFilterIndex}">
+                            <Picker.Items>
+                                <x:String>כל הדיווחים</x:String>
+                                <x:String>מתכונים</x:String>
+                                <x:String>תגובות</x:String>
+                            </Picker.Items>
+                        </Picker>
+                        <Image Grid.Column="1" Source="ic_updown.png" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" InputTransparent="True" />
+                    </Grid>
+                </Border>
+                <Label Text="אין דיווחים פתוחים" Style="{StaticResource HintLabel}" IsVisible="{Binding HasNoReports}" />
+                <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding ReportRows}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:AdminReportRow">
+                            <Border Style="{StaticResource GroupCard}" Padding="16">
+                                <VerticalStackLayout Spacing="12">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="{Binding Reason}" Style="{StaticResource RowHeadline}" />
+                                        <Label Text="{Binding Source}" Style="{StaticResource RowDetail}" />
+                                    </VerticalStackLayout>
+                                    <Label Text="{Binding Text}" Style="{StaticResource BodyText}" />
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                        <Button Text="התעלם" Command="{Binding DismissCommand}" CommandParameter="{Binding .}" Style="{StaticResource SmallButton}" />
+                                        <Button Grid.Column="1" Text="הסר תוכן" Command="{Binding RemoveCommand}" CommandParameter="{Binding .}" IsVisible="{Binding CanRemove}" Style="{StaticResource DestructiveSmallButton}" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- הגדרות: טופס ההודעה סגור עד שצריך אותו -->
+        <ScrollView Grid.Row="1" IsVisible="{Binding IsSettings}">
+            <VerticalStackLayout Padding="20,12,20,40" Spacing="28">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="האפליקציה" Style="{StaticResource GroupHeader}" />
+                    <Border Style="{StaticResource GroupCard}">
+                        <VerticalStackLayout>
+                            <Grid ColumnDefinitions="*,Auto" Padding="16,4" MinimumHeightRequest="54">
+                                <Label Text="מצב תחזוקה" Style="{StaticResource RowTitle}" />
+                                <Switch Grid.Column="1" IsToggled="{Binding MaintenanceMode}" VerticalOptions="Center" SemanticProperties.Description="מצב תחזוקה" />
+                            </Grid>
+                            <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
+                            <Grid ColumnDefinitions="*,Auto" Padding="16,4" MinimumHeightRequest="54">
+                                <Label Text="אפשר תגובות" Style="{StaticResource RowTitle}" />
+                                <Switch Grid.Column="1" IsToggled="{Binding AllowComments}" VerticalOptions="Center" SemanticProperties.Description="אפשר תגובות" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="קטגוריות ותגיות" Style="{StaticResource GroupHeader}" />
+                    <Border Style="{StaticResource GroupCard}" Padding="16,8,8,8">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Label Text="{Binding CategoriesText}" Style="{StaticResource RowTitle}" />
+                            <Button Grid.Column="1" Text="עריכה" Command="{Binding EditCategoriesCommand}" Style="{StaticResource SmallButton}" />
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+                <Border Style="{StaticResource GroupCard}">
+                    <VerticalStackLayout>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="16,4" MinimumHeightRequest="54" BackgroundColor="Transparent" SemanticProperties.Description="הודעה לכל המשתמשים" SemanticProperties.Hint="פותח או סוגר את טופס ההודעה">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ToggleMessageCommand}" />
+                            </Grid.GestureRecognizers>
+                            <Label Text="הודעה לכל המשתמשים" Style="{StaticResource RowTitle}" />
+                            <Image Grid.Column="1" Style="{StaticResource Chevron}">
+                                <Image.Triggers>
+                                    <DataTrigger TargetType="Image" Binding="{Binding IsMessageOpen}" Value="True">
+                                        <Setter Property="Rotation" Value="-90" />
+                                    </DataTrigger>
+                                </Image.Triggers>
+                            </Image>
+                        </Grid>
+                        <VerticalStackLayout IsVisible="{Binding IsMessageOpen}">
+                            <BoxView Style="{StaticResource Separator}" />
+                            <Entry Text="{Binding MessageTitle}" Placeholder="כותרת ההודעה" Style="{StaticResource FieldEntry}" Margin="16,4" />
+                            <BoxView Style="{StaticResource Separator}" Margin="16,0,0,0" />
+                            <Editor Text="{Binding MessageText}" Placeholder="תוכן ההודעה" AutoSize="TextChanges" MinimumHeightRequest="100" Margin="16,4" />
+                            <Button Text="שליחת הודעה" Command="{Binding SendMessageCommand}" Style="{StaticResource PrimaryButton}" Margin="16,8,16,16" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

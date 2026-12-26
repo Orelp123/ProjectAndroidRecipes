@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ProjectAndroidRecipes.Views.RecipeListPage"
+    xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
+    xmlns:views="clr-namespace:ProjectAndroidRecipes.Views"
+    x:DataType="vm:RecipeListVm"
+    Title=""
+    Shell.NavBarIsVisible="False"
+    SafeAreaEdges="Container"
+    FlowDirection="RightToLeft">
+    <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="Auto,*,Auto" Padding="20,8">
+            <Button Command="{Binding CloseCommand}" Style="{StaticResource BackButton}" />
+            <Button Grid.Column="2" Text="עריכה" Command="{Binding EditCommand}" IsVisible="{Binding IsCollection}" Style="{StaticResource SmallButton}" VerticalOptions="Center" />
+        </Grid>
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Rows}" SelectionMode="None">
+            <CollectionView.Header>
+                <VerticalStackLayout Padding="20,8,20,16" Spacing="16">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="{Binding Title}" Style="{StaticResource LargeTitle}" />
+                        <Label Text="{Binding CountText}" IsVisible="{Binding IsReady}" Style="{StaticResource PageSubtitle}" />
+                    </VerticalStackLayout>
+                    <Button Text="הוספת מתכונים" Command="{Binding AddRecipesCommand}" IsVisible="{Binding IsCollection}" Style="{StaticResource PrimaryButton}" />
+                    <Label Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" Style="{StaticResource BodyText}" />
+                <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" Color="{StaticResource Primary}" SemanticProperties.Description="טוען" />
+                <VerticalStackLayout Spacing="12" IsVisible="{Binding HasMessage}">
+                    <Label Text="{Binding Message}" Style="{StaticResource BodyText}" />
+                    <Button Text="נסו שוב" Command="{Binding LoadCommand}" Style="{StaticResource SmallButton}" HorizontalOptions="Start" />
+                </VerticalStackLayout>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:RecipeListRow">
+                    <Grid Padding="20,0,20,8">
+                        <Border Style="{StaticResource GroupCard}" Padding="12" SemanticProperties.Description="{Binding Recipe.Title}" SemanticProperties.Hint="פותח את המתכון">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Recipe.OpenCommand}" CommandParameter="{Binding Recipe}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                <Border Style="{StaticResource DishThumb}" Background="{Binding Recipe.Background}">
+                                    <Grid>
+                                        <Label Text="{Binding Recipe.Emoji}" FontSize="30" FontAutoScalingEnabled="False" IsVisible="{Binding Recipe.HasNoPhoto}" HorizontalOptions="Center" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                                        <Image Source="{Binding Recipe.Photo}" Aspect="AspectFill" />
+                                    </Grid>
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                    <Label Text="{Binding Recipe.Title}" Style="{StaticResource RowHeadline}" LineBreakMode="TailTruncation" MaxLines="2" />
+                                    <Label Text="{Binding Recipe.Details}" Style="{StaticResource RowDetail}" />
+                                    <Label Text="{Binding Note}" IsVisible="{Binding HasNote}" Style="{StaticResource RowDetail}" TextColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                </VerticalStackLayout>
+                                <ImageButton
+                                    Grid.Column="2"
+                                    Source="trash_icon.png"
+                                    IsVisible="{Binding CanRemove}"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RecipeListVm}}, Path=RemoveCommand, x:DataType=vm:RecipeListVm}"
+                                    CommandParameter="{Binding .}"
+                                    BackgroundColor="Transparent"
+                                    WidthRequest="44"
+                                    HeightRequest="44"
+                                    Padding="10"
+                                    VerticalOptions="Center"
+                                    SemanticProperties.Description="הסרה מהרשימה" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

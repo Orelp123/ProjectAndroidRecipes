@@ -3,6 +3,8 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="ProjectAndroidRecipes.Views.PantryPage"
+    xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
+    x:DataType="vm:PantryVm"
     Title=""
     FlowDirection="RightToLeft">
     <ScrollView>
@@ -15,18 +17,67 @@
                 <Label Text="מה יש לכם בבית?" Style="{StaticResource GroupHeader}" />
                 <Border Style="{StaticResource GroupCard}" Padding="16,6,6,6">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                        <Entry Placeholder="שם המצרך" Style="{StaticResource FieldEntry}" />
-                        <Button Grid.Column="1" Text="הוסף" Style="{StaticResource SmallButton}" CornerRadius="18" />
+                        <Entry
+                            Text="{Binding NewItemText}"
+                            Placeholder="שם המצרך"
+                            ReturnType="Done"
+                            ReturnCommand="{Binding AddItemCommand}"
+                            IsTextPredictionEnabled="False"
+                            Style="{StaticResource FieldEntry}" />
+                        <Button Grid.Column="1" Text="הוסף" Command="{Binding AddItemCommand}" Style="{StaticResource SmallButton}" CornerRadius="18" />
                     </Grid>
                 </Border>
+                <!-- הצעות לפי מה שמקלידים + אפשרות להוסיף מצרך חדש -->
+                <Border Style="{StaticResource GroupCard}" IsVisible="{Binding HasSuggestions}">
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Suggestions}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ShoppingSuggestion">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="16,10" MinimumHeightRequest="44" BackgroundColor="Transparent">
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding AddCommand}" CommandParameter="{Binding Name}" />
+                                    </Grid.GestureRecognizers>
+                                    <Label Grid.Column="0" Text="{Binding Text}" Style="{StaticResource RowTitle}" VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding Department}" Style="{StaticResource RowDetail}" VerticalOptions="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+            <!-- פריטים שסומנו ברשימת הקניות ועדיין לא במזווה -->
+            <VerticalStackLayout Spacing="8" IsVisible="{Binding HasBoughtItems}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="קניתם לאחרונה" Style="{StaticResource GroupHeader}" VerticalOptions="Center" />
+                    <Button Grid.Column="1" Text="הוסף הכול" Command="{Binding AddAllBoughtCommand}" Style="{StaticResource LinkButton}" FontSize="15" Padding="0" VerticalOptions="Center" />
+                </Grid>
+                <FlexLayout Direction="Row" Wrap="Wrap" BindableLayout.ItemsSource="{Binding BoughtItems}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:BoughtItem">
+                            <Button Text="{Binding Text}" Command="{Binding AddCommand}" CommandParameter="{Binding Name}" Style="{StaticResource ChipButton}" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
             </VerticalStackLayout>
             <VerticalStackLayout Spacing="8">
                 <Label Text="המצרכים שלי" Style="{StaticResource GroupHeader}" />
-                <FlexLayout Direction="Row" Wrap="Wrap">
-                    <Button Text="עגבניות  ×" Style="{StaticResource ChipButton}" />
-                    <Button Text="ביצים  ×" Style="{StaticResource ChipButton}" />
-                    <Button Text="אורז  ×" Style="{StaticResource ChipButton}" />
-                </FlexLayout>
+                <Label Text="המזווה ריק, הוסיפו את המצרך הראשון" Style="{StaticResource HintLabel}" IsVisible="{Binding IsEmpty}" />
+                <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Groups}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PantryGroup">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="{Binding DepartmentName}" Style="{StaticResource RowDetail}" />
+                                <!-- לחיצה על מצרך מסירה אותו -->
+                                <FlexLayout Direction="Row" Wrap="Wrap" BindableLayout.ItemsSource="{Binding Items}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:PantryRow">
+                                            <Button Text="{Binding Text}" Command="{Binding DeleteCommand}" CommandParameter="{Binding Item}" Style="{StaticResource ChipButton}" />
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </FlexLayout>
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
             </VerticalStackLayout>
             <Button Text="הצג מתכונים מתאימים" Style="{StaticResource PrimaryButton}" />
         </VerticalStackLayout>

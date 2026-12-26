@@ -503,6 +503,16 @@
         <Setter Property="StrokeShape" Value="RoundRectangle 22" />
     </Style>
 
+    <!-- The orange tile behind the logo, same colors as the app icon -->
+    <Style x:Key="LogoTile" TargetType="Border">
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="Background">
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#FF9F3D" Offset="0" />
+                <GradientStop Color="#D65A00" Offset="1" />
+            </LinearGradientBrush>
+        </Setter>
+    </Style>
     <Style x:Key="DishThumb" TargetType="Border">
         <Setter Property="StrokeThickness" Value="0" />
         <Setter Property="WidthRequest" Value="56" />

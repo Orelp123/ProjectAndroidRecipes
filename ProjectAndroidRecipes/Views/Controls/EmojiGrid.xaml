@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ProjectAndroidRecipes.Views.EmojiGrid"
+    xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
+    x:DataType="vm:EmojiPickerVm">
+    <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Center" AlignItems="Center" AlignContent="Start" BindableLayout.ItemsSource="{Binding Choices}">
+        <BindableLayout.ItemTemplate>
+            <DataTemplate x:DataType="vm:EmojiChoice">
+                <!-- התא גדול מהמסגרת, כדי שהקו של הבחירה לא ייחתך -->
+                <Grid WidthRequest="54" HeightRequest="54">
+                    <Border
+                        WidthRequest="48"
+                        HeightRequest="48"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"
+                        StrokeThickness="2"
+                        Stroke="Transparent"
+                        StrokeShape="RoundRectangle 14"
+                        BackgroundColor="Transparent"
+                        SemanticProperties.Description="{Binding Emoji}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ChooseCommand}" CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsChosen}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentTintLight}, Dark={StaticResource AccentTintDark}}" />
+                                <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                <Setter Property="SemanticProperties.Hint" Value="נבחר" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Label Text="{Binding Emoji}" FontSize="28" FontAutoScalingEnabled="False" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+            </DataTemplate>
+        </BindableLayout.ItemTemplate>
+    </FlexLayout>
+</ContentView>

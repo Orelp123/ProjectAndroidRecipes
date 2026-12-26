@@ -9,4 +9,10 @@ public partial class SavedCollectionsPage : ContentPage
         InitializeComponent();
         BindingContext = vm;
     }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        ((SavedCollectionsVm)BindingContext).LoadCommand.Execute(null);
+    }
 }

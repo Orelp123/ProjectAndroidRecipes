@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ProjectAndroidRecipes.Views.RecipeDetailsView"
+    xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
+    x:DataType="vm:QuizResult">
+    <VerticalStackLayout Spacing="24">
+        <Border Style="{StaticResource RecipeCard}" StrokeShape="RoundRectangle 28">
+            <Grid HeightRequest="230" Background="{Binding Background}">
+                <Label Text="{Binding Emoji}" FontSize="112" FontAutoScalingEnabled="False" IsVisible="{Binding HasNoPhoto}" HorizontalOptions="Center" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                <Image Source="{Binding Photo}" Aspect="AspectFill" />
+            </Grid>
+        </Border>
+        <VerticalStackLayout Spacing="6">
+            <Label Text="{Binding Title}" Style="{StaticResource LargeTitle}" />
+            <Label Text="{Binding Details}" Style="{StaticResource PageSubtitle}" />
+            <Label Text="{Binding Description}" IsVisible="{Binding HasDescription}" Style="{StaticResource BodyText}" />
+        </VerticalStackLayout>
+        <VerticalStackLayout Spacing="12">
+            <Label Text="מצרכים" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource GroupCard}" Padding="18,14">
+                <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Ingredients}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <Label Text="{Binding .}" Style="{StaticResource BodyText}" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+        <VerticalStackLayout Spacing="12">
+            <Label Text="אופן ההכנה" Style="{StaticResource SectionTitle}" />
+            <VerticalStackLayout Spacing="16" BindableLayout.ItemsSource="{Binding Steps}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:NumberedStep">
+                        <Grid ColumnDefinitions="28,*" ColumnSpacing="8">
+                            <Label Text="{Binding Number}" Style="{StaticResource RowHeadline}" TextColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                            <Label Grid.Column="1" Text="{Binding Text}" Style="{StaticResource BodyText}" LineBreakMode="WordWrap" />
+                        </Grid>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </VerticalStackLayout>
+</ContentView>

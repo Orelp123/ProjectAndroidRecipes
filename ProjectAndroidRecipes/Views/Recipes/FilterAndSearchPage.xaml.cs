@@ -9,4 +9,10 @@ public partial class FilterAndSearchPage : ContentPage
         InitializeComponent();
         BindingContext = vm;
     }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        ((FilterAndSearchVm)BindingContext).LoadCommand.Execute(null);
+    }
 }

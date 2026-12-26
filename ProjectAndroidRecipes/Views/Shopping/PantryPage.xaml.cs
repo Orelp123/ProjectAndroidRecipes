@@ -9,4 +9,10 @@ public partial class PantryPage : ContentPage
         InitializeComponent();
         BindingContext = vm;
     }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        ((PantryVm)BindingContext).LoadCommand.Execute(null);
+    }
 }

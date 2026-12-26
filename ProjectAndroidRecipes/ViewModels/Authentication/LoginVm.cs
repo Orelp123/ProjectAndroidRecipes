@@ -10,6 +10,7 @@ namespace ProjectAndroidRecipes.ViewModels
     public partial class LoginVm : ObservableObject
     {
         private readonly FireBaseServices data;
+        private readonly UserSession session;
 
         [ObservableProperty]
         private string _userName = string.Empty;
@@ -19,9 +20,10 @@ namespace ProjectAndroidRecipes.ViewModels
         [NotifyPropertyChangedFor(nameof(HasError))]
         private string _errorMessage = string.Empty;
 
-        public LoginVm(FireBaseServices db)
+        public LoginVm(FireBaseServices db, UserSession userSession)
         {
             data = db;
+            session = userSession;
         }
 
         public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
@@ -59,7 +61,13 @@ namespace ProjectAndroidRecipes.ViewModels
                 ErrorMessage = "שם המשתמש או הסיסמה שגויים";
                 return;
             }
+            if (user.Status == UserStatus.Blocked)
+            {
+                ErrorMessage = "החשבון נחסם";
+                return;
+            }
 
+            session.SignIn(user);
             Clear();
             await Shell.Current.DisplayAlertAsync("התחברת בהצלחה", $"שלום {user.UserName}", "אישור");
             await PageNavigation.GoToAsync("HomePage");

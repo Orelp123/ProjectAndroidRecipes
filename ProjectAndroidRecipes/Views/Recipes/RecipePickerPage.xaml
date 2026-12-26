@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ProjectAndroidRecipes.Views.RecipePickerPage"
+    xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
+    xmlns:views="clr-namespace:ProjectAndroidRecipes.Views"
+    x:DataType="vm:RecipePickerVm"
+    Title=""
+    Shell.NavBarIsVisible="False"
+    SafeAreaEdges="Container"
+    FlowDirection="RightToLeft">
+    <Grid RowDefinitions="Auto,Auto,*">
+        <Grid ColumnDefinitions="Auto,*,Auto" Padding="20,8">
+            <Button Text="ביטול" Command="{Binding CloseCommand}" Style="{StaticResource LinkButton}" />
+            <Label Grid.Column="1" Text="{Binding PickedText}" Style="{StaticResource RowHeadline}" HorizontalOptions="Center" VerticalOptions="Center" />
+            <Button Grid.Column="2" Text="שמירה" Command="{Binding SaveCommand}" IsEnabled="{Binding IsReady}" Style="{StaticResource SmallButton}" VerticalOptions="Center" />
+        </Grid>
+        <Border Grid.Row="1" Margin="20,4,20,12" Style="{StaticResource SearchBorder}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <Image Source="ic_search_gray.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                <Entry Grid.Column="1" Text="{Binding SearchText}" Placeholder="חיפוש מתכון" ReturnType="Search" />
+            </Grid>
+        </Border>
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Rows}" SelectionMode="None">
+            <CollectionView.Header>
+                <VerticalStackLayout Padding="20,0">
+                <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" Color="{StaticResource Primary}" SemanticProperties.Description="טוען" />
+                <VerticalStackLayout Spacing="12" IsVisible="{Binding HasMessage}">
+                    <Label Text="{Binding Message}" Style="{StaticResource BodyText}" />
+                    <Button Text="נסו שוב" Command="{Binding LoadCommand}" Style="{StaticResource SmallButton}" HorizontalOptions="Start" />
+                </VerticalStackLayout>
+                    <Label Text="לא נמצא מתכון בשם הזה" IsVisible="{Binding HasNoMatch}" Style="{StaticResource BodyText}" />
+                </VerticalStackLayout>
+            </CollectionView.Header>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:PickRow">
+                    <Grid Padding="20,0,20,8">
+                        <Border Style="{StaticResource GroupCard}" Padding="12" SemanticProperties.Description="{Binding Recipe.Title}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ToggleCommand}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                <Border Style="{StaticResource DishThumb}" Background="{Binding Recipe.Background}">
+                                    <Grid>
+                                        <Label Text="{Binding Recipe.Emoji}" FontSize="30" FontAutoScalingEnabled="False" IsVisible="{Binding Recipe.HasNoPhoto}" HorizontalOptions="Center" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                                        <Image Source="{Binding Recipe.Photo}" Aspect="AspectFill" />
+                                    </Grid>
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                    <Label Text="{Binding Recipe.Title}" Style="{StaticResource RowHeadline}" LineBreakMode="TailTruncation" MaxLines="2" />
+                                    <Label Text="{Binding Recipe.Details}" Style="{StaticResource RowDetail}" />
+                                </VerticalStackLayout>
+                                <Border Grid.Column="2" WidthRequest="28" HeightRequest="28" StrokeThickness="2" StrokeShape="RoundRectangle 14" BackgroundColor="Transparent" Stroke="{StaticResource Tertiary}" VerticalOptions="Center">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsPicked}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                            <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Label Text="✓" IsVisible="{Binding IsPicked}" TextColor="{StaticResource White}" FontSize="15" FontAttributes="Bold" FontAutoScalingEnabled="False" HorizontalOptions="Center" VerticalOptions="Center" SemanticProperties.Description="נבחר" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

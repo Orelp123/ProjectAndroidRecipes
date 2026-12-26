@@ -88,7 +88,7 @@ namespace ProjectAndroidRecipes.Services
             }
         }
 
-        public async Task<bool> DeleteShoppingItemAsync(string cName, string id)
+        public async Task<bool> DeleteItemAsync(string cName, string id)
         {
             // An empty id would point at the whole collection.
             if (string.IsNullOrEmpty(id)) return false;
@@ -100,6 +100,155 @@ namespace ProjectAndroidRecipes.Services
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error deleting from Firebase: {ex.Message}");
+                return false;
+            }
+        }
+
+        // Throws if the database can't be reached.
+        public async Task<List<Recipe>> GetRecipesAsync(string cName)
+        {
+            var allItems = await _firebaseClient.Child(cName).OnceAsync<Recipe>();
+            return allItems.Select(e =>
+            {
+                e.Object.Id = e.Key;
+                return e.Object;
+            }).ToList();
+        }
+
+        // Throws if the database can't be reached, so an error isn't shown as an empty pantry.
+        public async Task<List<PantryItem>> GetPantryItemsAsync(string cName)
+        {
+            var allItems = await _firebaseClient.Child(cName).OnceAsync<PantryItem>();
+            return allItems.Select(e =>
+            {
+                e.Object.Id = e.Key;
+                return e.Object;
+            }).ToList();
+        }
+
+        public async Task<bool> SavePantryItemAsync(string cName, PantryItem obj)
+        {
+            try
+            {
+                var result = await _firebaseClient.Child(cName).PostAsync(obj);
+                obj.Id = result.Key;
+                await _firebaseClient.Child(cName).Child(obj.Id).PutAsync(obj);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error saving to Firebase: {ex.Message}");
+                return false;
+            }
+        }
+
+        // Throws if the database can't be reached. Passwords are left out, the admin page doesn't need them.
+        public async Task<List<User>> GetUsersAsync(string cName)
+        {
+            var allItems = await _firebaseClient.Child(cName).OnceAsync<User>();
+            return allItems.Select(e =>
+            {
+                e.Object.Id = e.Key;
+                e.Object.Password = string.Empty;
+                return e.Object;
+            }).ToList();
+        }
+
+        // Returns null when the user doesn't exist. Throws if the database can't be reached.
+        public async Task<User?> GetUserAsync(string cName, string id)
+        {
+            var user = await _firebaseClient.Child(cName).Child(id).OnceSingleAsync<User>();
+            if (user == null) return null;
+            user.Id = id;
+            user.Password = string.Empty;
+            return user;
+        }
+
+        // Throws if the database can't be reached.
+        public async Task<List<RecipeCollection>> GetRecipeCollectionsAsync(string cName)
+        {
+            var allItems = await _firebaseClient.Child(cName).OnceAsync<RecipeCollection>();
+            return allItems.Select(e =>
+            {
+                e.Object.Id = e.Key;
+                return e.Object;
+            }).ToList();
+        }
+
+        public async Task<bool> SaveRecipeCollectionAsync(string cName, RecipeCollection obj)
+        {
+            try
+            {
+                var result = await _firebaseClient.Child(cName).PostAsync(obj);
+                obj.Id = result.Key;
+                await _firebaseClient.Child(cName).Child(obj.Id).PutAsync(obj);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error saving to Firebase: {ex.Message}");
+                return false;
+            }
+        }
+
+        // Throws if the database can't be reached.
+        public async Task<List<ContentReport>> GetReportsAsync(string cName)
+        {
+            var allItems = await _firebaseClient.Child(cName).OnceAsync<ContentReport>();
+            return allItems.Select(e =>
+            {
+                e.Object.Id = e.Key;
+                return e.Object;
+            }).ToList();
+        }
+
+        // Returns null when no settings were saved yet. Throws if the database can't be reached.
+        public async Task<AppSettings?> GetAppSettingsAsync(string cName) =>
+            await _firebaseClient.Child(cName).OnceSingleAsync<AppSettings>();
+
+        public async Task<bool> SaveAppSettingsAsync(string cName, AppSettings obj)
+        {
+            try
+            {
+                await _firebaseClient.Child(cName).PutAsync(obj);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error saving to Firebase: {ex.Message}");
+                return false;
+            }
+        }
+
+        public async Task<bool> SaveNotificationAsync(string cName, Notification obj)
+        {
+            try
+            {
+                var result = await _firebaseClient.Child(cName).PostAsync(obj);
+                obj.Id = result.Key;
+                await _firebaseClient.Child(cName).Child(obj.Id).PutAsync(obj);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error saving to Firebase: {ex.Message}");
+                return false;
+            }
+        }
+
+        // Changes only the given fields and keeps the rest of the record.
+        public async Task<bool> UpdateFieldsAsync(string cName, string id, object fields)
+        {
+            // An empty id would point at the whole collection.
+            if (string.IsNullOrEmpty(id)) return false;
+            try
+            {
+                await _firebaseClient.Child(cName).Child(id).PatchAsync(fields);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error updating Firebase: {ex.Message}");
                 return false;
             }
         }

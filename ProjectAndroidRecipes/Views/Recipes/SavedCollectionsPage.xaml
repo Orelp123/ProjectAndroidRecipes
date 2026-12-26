@@ -3,31 +3,80 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="ProjectAndroidRecipes.Views.SavedCollectionsPage"
+    xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
+    xmlns:views="clr-namespace:ProjectAndroidRecipes.Views"
+    x:DataType="vm:SavedCollectionsVm"
     Title=""
     FlowDirection="RightToLeft">
-    <ScrollView>
-        <VerticalStackLayout Padding="20,4,20,40" Spacing="24">
-            <VerticalStackLayout Spacing="4">
-                <Label Text="שמורים ואוספים" Style="{StaticResource LargeTitle}" />
-                <Label Text="המתכונים ששמרת, מסודרים באוספים" Style="{StaticResource PageSubtitle}" />
-            </VerticalStackLayout>
-            <Button Text="יצירת אוסף חדש" Style="{StaticResource PrimaryButton}" />
-            <VerticalStackLayout Spacing="12">
-                <Label Text="האוספים שלי" Style="{StaticResource SectionTitle}" />
-                <Border Style="{StaticResource GroupCard}" Padding="12">
-                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
-                        <Border Style="{StaticResource DishThumb}" Background="{StaticResource DishWarm}" Padding="14">
-                            <Image Source="ic_bookmark_white.png" />
-                        </Border>
-                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
-                            <Label Text="ארוחות שבת" Style="{StaticResource RowHeadline}" />
-                            <Label Text="12 מתכונים" Style="{StaticResource RowDetail}" />
-                        </VerticalStackLayout>
-                        <Image Grid.Column="2" Style="{StaticResource Chevron}" Margin="0,0,4,0" />
-                    </Grid>
+    <CollectionView ItemsSource="{Binding Collections}" SelectionMode="None" Margin="14,0">
+        <CollectionView.ItemsLayout>
+            <GridItemsLayout Orientation="Vertical" Span="2" />
+        </CollectionView.ItemsLayout>
+        <CollectionView.Header>
+            <VerticalStackLayout Padding="6,4,6,16" Spacing="20">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="האוספים שלי" Style="{StaticResource LargeTitle}" />
+                    <Label Text="המתכונים ששמרתם, מסודרים איך שנוח לכם" Style="{StaticResource PageSubtitle}" />
+                </VerticalStackLayout>
+                <Border Style="{StaticResource GroupCard}" Padding="24" IsVisible="{Binding IsSignedOut}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="האוספים שלכם מחכים" Style="{StaticResource SectionTitle}" />
+                        <Label Text="התחברו כדי לשמור מתכונים ולסדר אותם באוספים" Style="{StaticResource BodyText}" />
+                        <Button Text="התחברות" Command="{Binding GoToLoginCommand}" Style="{StaticResource PrimaryButton}" Margin="0,8,0,0" />
+                    </VerticalStackLayout>
                 </Border>
+                <Button Text="אוסף חדש" Command="{Binding CreateCommand}" IsVisible="{Binding IsReady}" Style="{StaticResource PrimaryButton}" />
+                <Label Text="עדיין אין אוספים. צרו אחד, או הקישו על הסימנייה שליד מתכון בדף הבית" IsVisible="{Binding IsEmpty}" Style="{StaticResource BodyText}" />
+                <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" Color="{StaticResource Primary}" SemanticProperties.Description="טוען" />
+                <VerticalStackLayout Spacing="12" IsVisible="{Binding HasMessage}">
+                    <Label Text="{Binding Message}" Style="{StaticResource BodyText}" />
+                    <Button Text="נסו שוב" Command="{Binding LoadCommand}" Style="{StaticResource SmallButton}" HorizontalOptions="Start" />
+                </VerticalStackLayout>
             </VerticalStackLayout>
-            <Label Text="מתכונים שמורים" Style="{StaticResource SectionTitle}" />
-        </VerticalStackLayout>
-    </ScrollView>
+        </CollectionView.Header>
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="vm:CollectionTile">
+                <Grid Padding="6">
+                    <Border Style="{StaticResource GroupCard}" StrokeShape="RoundRectangle 22" Padding="8" SemanticProperties.Description="{Binding Description}" SemanticProperties.Hint="פותח את האוסף">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenCommand}" CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <!-- התמונה של האוסף היא ארבעת המתכונים האחרונים שנוספו אליו -->
+                        <VerticalStackLayout Spacing="8">
+                            <Grid RowDefinitions="66,66" ColumnDefinitions="*,*" RowSpacing="6" ColumnSpacing="6" AutomationProperties.ExcludedWithChildren="True">
+                                    <Border Grid.Row="0" Grid.Column="0" StrokeThickness="0" StrokeShape="RoundRectangle 14" BackgroundColor="{AppThemeBinding Light={StaticResource FillLight}, Dark={StaticResource FillDark}}" Background="{Binding Cells[0].Background}">
+                                    <Grid>
+                                        <Label Text="{Binding Cells[0].Emoji}" FontSize="30" FontAutoScalingEnabled="False" HorizontalOptions="Center" VerticalOptions="Center" />
+                                        <Image Source="{Binding Cells[0].Photo}" Aspect="AspectFill" />
+                                    </Grid>
+                                </Border>
+                                <Border Grid.Row="0" Grid.Column="1" StrokeThickness="0" StrokeShape="RoundRectangle 14" BackgroundColor="{AppThemeBinding Light={StaticResource FillLight}, Dark={StaticResource FillDark}}" Background="{Binding Cells[1].Background}">
+                                    <Grid>
+                                        <Label Text="{Binding Cells[1].Emoji}" FontSize="30" FontAutoScalingEnabled="False" HorizontalOptions="Center" VerticalOptions="Center" />
+                                        <Image Source="{Binding Cells[1].Photo}" Aspect="AspectFill" />
+                                    </Grid>
+                                </Border>
+                                <Border Grid.Row="1" Grid.Column="0" StrokeThickness="0" StrokeShape="RoundRectangle 14" BackgroundColor="{AppThemeBinding Light={StaticResource FillLight}, Dark={StaticResource FillDark}}" Background="{Binding Cells[2].Background}">
+                                    <Grid>
+                                        <Label Text="{Binding Cells[2].Emoji}" FontSize="30" FontAutoScalingEnabled="False" HorizontalOptions="Center" VerticalOptions="Center" />
+                                        <Image Source="{Binding Cells[2].Photo}" Aspect="AspectFill" />
+                                    </Grid>
+                                </Border>
+                                <Border Grid.Row="1" Grid.Column="1" StrokeThickness="0" StrokeShape="RoundRectangle 14" BackgroundColor="{AppThemeBinding Light={StaticResource FillLight}, Dark={StaticResource FillDark}}" Background="{Binding Cells[3].Background}">
+                                    <Grid>
+                                        <Label Text="{Binding Cells[3].Emoji}" FontSize="30" FontAutoScalingEnabled="False" HorizontalOptions="Center" VerticalOptions="Center" />
+                                        <Image Source="{Binding Cells[3].Photo}" Aspect="AspectFill" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                            <VerticalStackLayout Padding="6,0,6,6" Spacing="2">
+                                <Label Text="{Binding Name}" Style="{StaticResource RowHeadline}" LineBreakMode="TailTruncation" MaxLines="1" />
+                                <Label Text="{Binding CountText}" Style="{StaticResource RowDetail}" />
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
 </ContentPage>

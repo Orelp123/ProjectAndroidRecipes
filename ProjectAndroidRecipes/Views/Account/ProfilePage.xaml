@@ -3,61 +3,115 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="ProjectAndroidRecipes.Views.ProfilePage"
+    xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
+    xmlns:views="clr-namespace:ProjectAndroidRecipes.Views"
+    x:DataType="vm:ProfileVm"
     Title=""
     FlowDirection="RightToLeft">
     <ScrollView>
         <VerticalStackLayout Padding="20,4,20,40" Spacing="24">
-            <VerticalStackLayout Spacing="4">
                 <Label Text="פרופיל" Style="{StaticResource LargeTitle}" />
-                <Label Text="הפרופיל האישי שלך" Style="{StaticResource PageSubtitle}" />
-            </VerticalStackLayout>
-            <Border Style="{StaticResource GroupCard}" Padding="16">
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
-                    <Border
-                        StrokeThickness="0"
-                        StrokeShape="RoundRectangle 32"
-                        WidthRequest="64"
-                        HeightRequest="64"
-                        Padding="15"
-                        Background="{StaticResource DishWarm}">
-                        <Image Source="ic_person_white.png" />
-                    </Border>
-                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                        <Label Text="שם משתמש" Style="{StaticResource FieldLabel}" />
-                        <Label Text="אוראל" Style="{StaticResource SectionTitle}" />
-                    </VerticalStackLayout>
-                </Grid>
-            </Border>
-            <VerticalStackLayout Spacing="8">
-                <Label Text="המתכונים שלי" Style="{StaticResource GroupHeader}" />
-                <Border Style="{StaticResource GroupCard}">
-                    <VerticalStackLayout>
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,10" MinimumHeightRequest="54">
-                            <Border Style="{StaticResource IconTile}" BackgroundColor="{StaticResource TileOrange}">
-                                <Image Source="ic_book_white.png" />
-                            </Border>
-                            <Label Grid.Column="1" Text="מתכונים שפרסמתי" Style="{StaticResource RowTitle}" />
-                            <Image Grid.Column="2" Style="{StaticResource Chevron}" />
-                        </Grid>
-                        <BoxView Style="{StaticResource Separator}" Margin="60,0,0,0" />
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,10" MinimumHeightRequest="54">
-                            <Border Style="{StaticResource IconTile}" BackgroundColor="{StaticResource TileGreen}">
-                                <Image Source="ic_bookmark_white.png" />
-                            </Border>
-                            <Label Grid.Column="1" Text="מתכונים שבישלתי" Style="{StaticResource RowTitle}" />
-                            <Image Grid.Column="2" Style="{StaticResource Chevron}" />
-                        </Grid>
-                        <BoxView Style="{StaticResource Separator}" Margin="60,0,0,0" />
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,10" MinimumHeightRequest="54">
-                            <Border Style="{StaticResource IconTile}" BackgroundColor="{StaticResource TileGray}">
-                                <Image Source="ic_help_white.png" />
-                            </Border>
-                            <Label Grid.Column="1" Text="אודות" Style="{StaticResource RowTitle}" />
-                            <Image Grid.Column="2" Style="{StaticResource Chevron}" />
-                        </Grid>
+                <Border Style="{StaticResource GroupCard}" Padding="24" IsVisible="{Binding IsSignedOut}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="עוד לא התחברתם" Style="{StaticResource SectionTitle}" />
+                        <Label Text="בפרופיל נמצאים המתכונים שפרסמתם, מה שבישלתם והאוספים שלכם" Style="{StaticResource BodyText}" />
+                        <Button Text="התחברות" Command="{Binding GoToLoginCommand}" Style="{StaticResource PrimaryButton}" Margin="0,8,0,0" />
                     </VerticalStackLayout>
                 </Border>
-            </VerticalStackLayout>
+                <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" Color="{StaticResource Primary}" SemanticProperties.Description="טוען" />
+                <VerticalStackLayout Spacing="12" IsVisible="{Binding HasMessage}">
+                    <Label Text="{Binding Message}" Style="{StaticResource BodyText}" />
+                    <Button Text="נסו שוב" Command="{Binding LoadCommand}" Style="{StaticResource SmallButton}" HorizontalOptions="Start" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="24" IsVisible="{Binding IsReady}">
+                    <!-- כרטיס אישי: אמוג'י, שם וכמה מילים -->
+                    <Border Style="{StaticResource GroupCard}" StrokeShape="RoundRectangle 26" Padding="20">
+                        <VerticalStackLayout Spacing="16">
+                            <Border
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 48"
+                                WidthRequest="96"
+                                HeightRequest="96"
+                                HorizontalOptions="Center"
+                                Background="{StaticResource DishWarm}">
+                                <Label Text="{Binding Avatar.Shown}" FontSize="52" FontAutoScalingEnabled="False" HorizontalOptions="Center" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                            </Border>
+                            <VerticalStackLayout Spacing="4" IsVisible="{Binding IsViewing}">
+                                <Label Text="{Binding ShownName}" Style="{StaticResource LargeTitle}" FontSize="28" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level2" />
+                                <Label Text="{Binding Email}" Style="{StaticResource RowDetail}" HorizontalTextAlignment="Center" />
+                                <Label Text="{Binding Bio}" IsVisible="{Binding HasBio}" Style="{StaticResource BodyText}" HorizontalTextAlignment="Center" Margin="0,8,0,0" />
+                                <Button Text="עריכת הפרופיל" Command="{Binding EditCommand}" Style="{StaticResource SmallButton}" HorizontalOptions="Center" Margin="0,12,0,0" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Spacing="12" IsVisible="{Binding IsEditing}">
+                                <views:EmojiGrid BindingContext="{Binding Avatar}" />
+                                <VerticalStackLayout>
+                                    <Label Text="השם שיוצג" Style="{StaticResource FieldLabel}" />
+                                    <Entry Text="{Binding EditedName}" Placeholder="{Binding UserName}" MaxLength="30" Style="{StaticResource FieldEntry}" />
+                                </VerticalStackLayout>
+                                <BoxView Style="{StaticResource Separator}" Margin="0" />
+                                <VerticalStackLayout>
+                                    <Label Text="כמה מילים עליכם" Style="{StaticResource FieldLabel}" />
+                                    <Editor Text="{Binding EditedBio}" Placeholder="למשל: מכורים לפסטה" MaxLength="140" MinimumHeightRequest="76" />
+                                </VerticalStackLayout>
+                                <Grid ColumnDefinitions="2*,*" ColumnSpacing="12">
+                                    <Button Text="שמירה" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}" />
+                                    <Button Grid.Column="1" Text="ביטול" Command="{Binding CancelEditCommand}" Style="{StaticResource OutlineButton}" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource GroupCard}">
+                        <VerticalStackLayout>
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" Padding="16,10" MinimumHeightRequest="54">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenPublishedCommand}" />
+                                </Grid.GestureRecognizers>
+                                <Border Style="{StaticResource IconTile}" BackgroundColor="{StaticResource TileOrange}">
+                                    <Image Source="ic_book_white.png" />
+                                </Border>
+                                <Label Grid.Column="1" Text="מתכונים שפרסמתי" Style="{StaticResource RowTitle}" />
+                                <Label Grid.Column="2" Text="{Binding PublishedCount}" Style="{StaticResource PageSubtitle}" VerticalOptions="Center" />
+                                <Image Grid.Column="3" Style="{StaticResource Chevron}" />
+                            </Grid>
+                            <BoxView Style="{StaticResource Separator}" Margin="60,0,0,0" />
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" Padding="16,10" MinimumHeightRequest="54">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenCookedCommand}" />
+                                </Grid.GestureRecognizers>
+                                <Border Style="{StaticResource IconTile}" BackgroundColor="{StaticResource TileGreen}">
+                                    <Image Source="ic_leaf_white.png" />
+                                </Border>
+                                <Label Grid.Column="1" Text="מתכונים שבישלתי" Style="{StaticResource RowTitle}" />
+                                <Label Grid.Column="2" Text="{Binding CookedCount}" Style="{StaticResource PageSubtitle}" VerticalOptions="Center" />
+                                <Image Grid.Column="3" Style="{StaticResource Chevron}" />
+                            </Grid>
+                            <BoxView Style="{StaticResource Separator}" Margin="60,0,0,0" />
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" Padding="16,10" MinimumHeightRequest="54">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenCollectionsCommand}" />
+                                </Grid.GestureRecognizers>
+                                <Border Style="{StaticResource IconTile}" BackgroundColor="{StaticResource TileIndigo}">
+                                    <Image Source="ic_bookmark_white.png" />
+                                </Border>
+                                <Label Grid.Column="1" Text="האוספים שלי" Style="{StaticResource RowTitle}" />
+                                <Label Grid.Column="2" Text="{Binding CollectionCount}" Style="{StaticResource PageSubtitle}" VerticalOptions="Center" />
+                                <Image Grid.Column="3" Style="{StaticResource Chevron}" />
+                            </Grid>
+                            <BoxView Style="{StaticResource Separator}" Margin="60,0,0,0" />
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" Padding="16,10" MinimumHeightRequest="54">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenAboutCommand}" />
+                                </Grid.GestureRecognizers>
+                                <Border Style="{StaticResource IconTile}" BackgroundColor="{StaticResource TileGray}">
+                                    <Image Source="ic_help_white.png" />
+                                </Border>
+                                <Label Grid.Column="1" Text="עזרה ואודות" Style="{StaticResource RowTitle}" />
+                                <Image Grid.Column="3" Style="{StaticResource Chevron}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                    <Button Text="התנתקות" Command="{Binding SignOutCommand}" Style="{StaticResource DestructiveRowButton}" />
+                </VerticalStackLayout>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

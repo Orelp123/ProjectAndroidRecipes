@@ -3,142 +3,214 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="ProjectAndroidRecipes.Views.HomePage"
+    xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
+    x:DataType="vm:HomeVm"
     Title=""
     FlowDirection="RightToLeft">
-    <ScrollView>
-        <VerticalStackLayout Padding="0,4,0,40" Spacing="28">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="20,0">
-                <VerticalStackLayout Spacing="4">
-                    <Label Text="מתכונים" Style="{StaticResource LargeTitle}" />
-                    <Label Text="מה מתחשק לכם לבשל היום?" Style="{StaticResource PageSubtitle}" />
-                </VerticalStackLayout>
-                <Button
-                    Grid.Column="1"
-                    ImageSource="ic_menu.png"
-                    Style="{StaticResource CircleButton}"
-                    SemanticProperties.Description="תפריט" />
-            </Grid>
-            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
-                <HorizontalStackLayout Spacing="8" Padding="20,0">
-                    <Button Text="חיפוש" Style="{StaticResource PrimaryButton}" FontSize="15" MinimumHeightRequest="44" CornerRadius="22" Padding="20,8" />
-                    <Button Text="בוקר" Style="{StaticResource ScrollChip}" />
-                    <Button Text="ארוחת ערב" Style="{StaticResource ScrollChip}" />
-                    <Button Text="קינוחים" Style="{StaticResource ScrollChip}" />
-                    <Button Text="צמחוני" Style="{StaticResource ScrollChip}" />
-                </HorizontalStackLayout>
-            </ScrollView>
-            <VerticalStackLayout Spacing="12" Padding="20,0">
-                <Label Text="מתכון היום · מומלץ" Style="{StaticResource SectionTitle}" />
-                <Border Style="{StaticResource RecipeCard}" StrokeShape="RoundRectangle 28">
-                    <VerticalStackLayout Spacing="0">
-                        <Grid HeightRequest="230" Background="{StaticResource DishWarm}">
-                            <Label Text="🍲" FontSize="124" HorizontalOptions="Center" VerticalOptions="Center" />
+    <Grid>
+        <RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshing}">
+            <!-- כל הדף הוא גלילה אחת: החלק העליון הוא הכותרת, ואחריו פיד בלי סוף -->
+            <CollectionView
+                x:Name="FeedView"
+                ItemsSource="{Binding Feed}"
+                SelectionMode="None"
+                RemainingItemsThreshold="4"
+                RemainingItemsThresholdReachedCommand="{Binding LoadMoreCommand}"
+                Scrolled="OnFeedScrolled">
+                <CollectionView.Header>
+                    <VerticalStackLayout Padding="0,4,0,16" Spacing="28">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="20,0">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="מתכונים" Style="{StaticResource LargeTitle}" />
+                                <Label Text="מה מתחשק לכם לבשל היום?" Style="{StaticResource PageSubtitle}" />
+                            </VerticalStackLayout>
+                            <Button
+                                Grid.Column="1"
+                                ImageSource="ic_menu.png"
+                                Style="{StaticResource CircleButton}"
+                                SemanticProperties.Description="תפריט" />
                         </Grid>
-                        <VerticalStackLayout Padding="20" Spacing="8">
-                            <Label Text="מרק עדשים חם" Style="{StaticResource LargeTitle}" FontSize="28" SemanticProperties.HeadingLevel="Level3" />
-                            <Label Style="{StaticResource RowDetail}">
-                                <Label.FormattedText>
-                                    <FormattedString>
-                                        <Span Text="★ " Style="{StaticResource StarSpan}" />
-                                        <Span Text="4.8  ·  35 דקות  ·  4 מנות  ·  קל" />
-                                    </FormattedString>
-                                </Label.FormattedText>
-                            </Label>
-                            <BoxView Style="{StaticResource Separator}" Margin="0,8" />
-                            <Label Text="מצרכים" Style="{StaticResource RowHeadline}" />
-                            <Label Text="עדשים, בצל, גזר, שום, שמן זית ותבלינים" Style="{StaticResource BodyText}" />
-                            <Label Text="אופן ההכנה" Style="{StaticResource RowHeadline}" Margin="0,8,0,0" />
-                            <Label
-                                Text="מטגנים בצל וגזר, מוסיפים שום ועדשים, מכסים במים ומבשלים כ־25 דקות עד לריכוך."
-                                Style="{StaticResource BodyText}"
-                                LineBreakMode="WordWrap" />
-                            <Button Text="שמירה למועדפים" Style="{StaticResource PrimaryButton}" Margin="0,12,0,0" />
+                        <!-- הכפתור הגדול: שאלות קצרות שמובילות למתכון. הטקסט שחור גם במצב כהה כי הרקע תמיד בהיר -->
+                        <Border
+                            x:Name="QuizCard"
+                            Margin="20,0"
+                            Padding="24"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 28"
+                            Background="{StaticResource DishWarm}"
+                            SemanticProperties.Description="לא יודעים מה לבשל? חמש שאלות קטנות ומתכון אחד שמתאים"
+                            SemanticProperties.Hint="פותח את השאלות">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnQuizCardTapped" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="🛋️ 🌧️ 🛵 🎉 💌" FontSize="30" FontAutoScalingEnabled="False" />
+                                <Label Text="לא יודעים מה לבשל?" FontSize="28" FontAttributes="Bold" TextColor="{StaticResource Black}" LineBreakMode="WordWrap" />
+                                <Label Text="חמש שאלות קטנות, לא על אוכל, ומתכון אחד שמתאים" FontSize="17" TextColor="{StaticResource Black}" LineBreakMode="WordWrap" />
+                                <Border Margin="0,12,0,0" Padding="24,14" StrokeThickness="0" StrokeShape="RoundRectangle 26" BackgroundColor="{StaticResource White}" HorizontalOptions="Start">
+                                    <Label Text="תשאלו אותי" FontSize="17" FontAttributes="Bold" TextColor="{StaticResource AccentTextLight}" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </Border>
+                        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                            <HorizontalStackLayout Spacing="8" Padding="20,0">
+                                <Button Text="חיפוש" Style="{StaticResource PrimaryButton}" FontSize="15" MinimumHeightRequest="44" CornerRadius="22" Padding="20,8" />
+                                <Button Text="בוקר" Style="{StaticResource ScrollChip}" />
+                                <Button Text="ארוחת ערב" Style="{StaticResource ScrollChip}" />
+                                <Button Text="קינוחים" Style="{StaticResource ScrollChip}" />
+                                <Button Text="צמחוני" Style="{StaticResource ScrollChip}" />
+                            </HorizontalStackLayout>
+                        </ScrollView>
+                        <VerticalStackLayout Spacing="12" Padding="20,0">
+                            <Label Text="נצפו לאחרונה" Style="{StaticResource SectionTitle}" />
+                            <Border Style="{StaticResource GroupCard}" Padding="12">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                    <Border Style="{StaticResource DishThumb}" Background="{StaticResource DishWarm}">
+                                        <Label Text="🥘" FontSize="30" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                        <Label Text="תבשיל ירקות" Style="{StaticResource RowHeadline}" />
+                                        <Label Style="{StaticResource RowDetail}">
+                                            <Label.FormattedText>
+                                                <FormattedString>
+                                                    <Span Text="★ " Style="{StaticResource StarSpan}" />
+                                                    <Span Text="4.6  ·  40 דקות" />
+                                                </FormattedString>
+                                            </Label.FormattedText>
+                                        </Label>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="12">
+                            <Label Text="מתכונים פופולריים" Style="{StaticResource SectionTitle}" Margin="20,0" />
+                            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                                <HorizontalStackLayout Spacing="12" Padding="20,0">
+                                    <Border WidthRequest="176" Style="{StaticResource RecipeCard}">
+                                        <VerticalStackLayout>
+                                            <Grid HeightRequest="124" Background="{StaticResource DishGreen}">
+                                                <Label Text="🥗" FontSize="58" HorizontalOptions="Center" VerticalOptions="Center" />
+                                            </Grid>
+                                            <VerticalStackLayout Padding="14,12,14,14" Spacing="4">
+                                                <Label Text="סלט ישראלי" Style="{StaticResource CardTitle}" />
+                                                <Label Style="{StaticResource RowDetail}">
+                                                    <Label.FormattedText>
+                                                        <FormattedString>
+                                                            <Span Text="★ " Style="{StaticResource StarSpan}" />
+                                                            <Span Text="4.7  ·  10 דקות" />
+                                                        </FormattedString>
+                                                    </Label.FormattedText>
+                                                </Label>
+                                            </VerticalStackLayout>
+                                        </VerticalStackLayout>
+                                    </Border>
+                                    <Border WidthRequest="176" Style="{StaticResource RecipeCard}">
+                                        <VerticalStackLayout>
+                                            <Grid HeightRequest="124" Background="{StaticResource DishRed}">
+                                                <Label Text="🍝" FontSize="58" HorizontalOptions="Center" VerticalOptions="Center" />
+                                            </Grid>
+                                            <VerticalStackLayout Padding="14,12,14,14" Spacing="4">
+                                                <Label Text="פסטה ברוטב עגבניות" Style="{StaticResource CardTitle}" />
+                                                <Label Style="{StaticResource RowDetail}">
+                                                    <Label.FormattedText>
+                                                        <FormattedString>
+                                                            <Span Text="★ " Style="{StaticResource StarSpan}" />
+                                                            <Span Text="4.9  ·  25 דקות" />
+                                                        </FormattedString>
+                                                    </Label.FormattedText>
+                                                </Label>
+                                            </VerticalStackLayout>
+                                        </VerticalStackLayout>
+                                    </Border>
+                                    <Border WidthRequest="176" Style="{StaticResource RecipeCard}">
+                                        <VerticalStackLayout>
+                                            <Grid HeightRequest="124" Background="{StaticResource DishCocoa}">
+                                                <Label Text="🍰" FontSize="58" HorizontalOptions="Center" VerticalOptions="Center" />
+                                            </Grid>
+                                            <VerticalStackLayout Padding="14,12,14,14" Spacing="4">
+                                                <Label Text="עוגת שוקולד" Style="{StaticResource CardTitle}" />
+                                                <Label Style="{StaticResource RowDetail}">
+                                                    <Label.FormattedText>
+                                                        <FormattedString>
+                                                            <Span Text="★ " Style="{StaticResource StarSpan}" />
+                                                            <Span Text="4.8  ·  50 דקות" />
+                                                        </FormattedString>
+                                                    </Label.FormattedText>
+                                                </Label>
+                                            </VerticalStackLayout>
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </HorizontalStackLayout>
+                            </ScrollView>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="4" Padding="20,0">
+                            <Label Text="כל המתכונים" Style="{StaticResource SectionTitle}" />
+                            <Label Text="גוללים עד שמשהו נראה טעים" Style="{StaticResource PageSubtitle}" />
                         </VerticalStackLayout>
                     </VerticalStackLayout>
-                </Border>
-            </VerticalStackLayout>
-            <VerticalStackLayout Spacing="12">
-                <Label Text="מתכונים פופולריים" Style="{StaticResource SectionTitle}" Margin="20,0" />
-                <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
-                    <HorizontalStackLayout Spacing="12" Padding="20,0">
-                        <Border WidthRequest="176" Style="{StaticResource RecipeCard}">
-                            <VerticalStackLayout>
-                                <Grid HeightRequest="124" Background="{StaticResource DishGreen}">
-                                    <Label Text="🥗" FontSize="58" HorizontalOptions="Center" VerticalOptions="Center" />
+                </CollectionView.Header>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FeedCard">
+                        <Grid Padding="20,0,20,14">
+                            <Border Style="{StaticResource RecipeCard}" StrokeShape="RoundRectangle 26" Padding="8" SemanticProperties.Description="{Binding Recipe.Title}" SemanticProperties.Hint="פותח את המתכון">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Recipe.OpenCommand}" CommandParameter="{Binding Recipe}" />
+                                </Border.GestureRecognizers>
+                                <Grid RowDefinitions="200,Auto">
+                                    <!-- הרדיוס הפנימי = החיצוני פחות הריווח, כדי שהפינות יהיו מקבילות -->
+                                    <Border StrokeThickness="0" StrokeShape="RoundRectangle 18" Background="{Binding Recipe.Background}">
+                                        <Grid>
+                                            <Label Text="{Binding Recipe.Emoji}" FontSize="92" FontAutoScalingEnabled="False" IsVisible="{Binding Recipe.HasNoPhoto}" HorizontalOptions="Center" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                                            <Image Source="{Binding Recipe.Photo}" Aspect="AspectFill" />
+                                        </Grid>
+                                    </Border>
+                                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="4" Padding="10,10,2,6">
+                                        <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                                            <Label Text="{Binding Recipe.Title}" Style="{StaticResource SectionTitle}" FontSize="20" LineBreakMode="TailTruncation" MaxLines="2" SemanticProperties.HeadingLevel="Level3" />
+                                            <Label Text="{Binding Recipe.Description}" IsVisible="{Binding Recipe.HasDescription}" Style="{StaticResource BodyText}" FontSize="15" LineBreakMode="TailTruncation" MaxLines="1" />
+                                            <Label Text="{Binding Recipe.Details}" Style="{StaticResource RowDetail}" />
+                                        </VerticalStackLayout>
+                                        <ImageButton
+                                            Grid.Column="1"
+                                            Source="{Binding Recipe.SaveIcon}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HomeVm}}, Path=SaveToCollectionCommand, x:DataType=vm:HomeVm}"
+                                            CommandParameter="{Binding Recipe}"
+                                            BackgroundColor="Transparent"
+                                            WidthRequest="48"
+                                            HeightRequest="48"
+                                            Padding="11"
+                                            VerticalOptions="Start"
+                                            SemanticProperties.Description="{Binding Recipe.SaveText}" />
+                                    </Grid>
                                 </Grid>
-                                <VerticalStackLayout Padding="14,12,14,14" Spacing="4">
-                                    <Label Text="סלט ישראלי" Style="{StaticResource CardTitle}" />
-                                    <Label Style="{StaticResource RowDetail}">
-                                        <Label.FormattedText>
-                                            <FormattedString>
-                                                <Span Text="★ " Style="{StaticResource StarSpan}" />
-                                                <Span Text="4.7  ·  10 דקות" />
-                                            </FormattedString>
-                                        </Label.FormattedText>
-                                    </Label>
-                                </VerticalStackLayout>
-                            </VerticalStackLayout>
-                        </Border>
-                        <Border WidthRequest="176" Style="{StaticResource RecipeCard}">
-                            <VerticalStackLayout>
-                                <Grid HeightRequest="124" Background="{StaticResource DishRed}">
-                                    <Label Text="🍝" FontSize="58" HorizontalOptions="Center" VerticalOptions="Center" />
-                                </Grid>
-                                <VerticalStackLayout Padding="14,12,14,14" Spacing="4">
-                                    <Label Text="פסטה ברוטב עגבניות" Style="{StaticResource CardTitle}" />
-                                    <Label Style="{StaticResource RowDetail}">
-                                        <Label.FormattedText>
-                                            <FormattedString>
-                                                <Span Text="★ " Style="{StaticResource StarSpan}" />
-                                                <Span Text="4.9  ·  25 דקות" />
-                                            </FormattedString>
-                                        </Label.FormattedText>
-                                    </Label>
-                                </VerticalStackLayout>
-                            </VerticalStackLayout>
-                        </Border>
-                        <Border WidthRequest="176" Style="{StaticResource RecipeCard}">
-                            <VerticalStackLayout>
-                                <Grid HeightRequest="124" Background="{StaticResource DishCocoa}">
-                                    <Label Text="🍰" FontSize="58" HorizontalOptions="Center" VerticalOptions="Center" />
-                                </Grid>
-                                <VerticalStackLayout Padding="14,12,14,14" Spacing="4">
-                                    <Label Text="עוגת שוקולד" Style="{StaticResource CardTitle}" />
-                                    <Label Style="{StaticResource RowDetail}">
-                                        <Label.FormattedText>
-                                            <FormattedString>
-                                                <Span Text="★ " Style="{StaticResource StarSpan}" />
-                                                <Span Text="4.8  ·  50 דקות" />
-                                            </FormattedString>
-                                        </Label.FormattedText>
-                                    </Label>
-                                </VerticalStackLayout>
-                            </VerticalStackLayout>
-                        </Border>
-                    </HorizontalStackLayout>
-                </ScrollView>
-            </VerticalStackLayout>
-            <VerticalStackLayout Spacing="12" Padding="20,0">
-                <Label Text="נצפו לאחרונה" Style="{StaticResource SectionTitle}" />
-                <Border Style="{StaticResource GroupCard}" Padding="12">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                        <Border Style="{StaticResource DishThumb}" Background="{StaticResource DishWarm}">
-                            <Label Text="🥘" FontSize="30" HorizontalOptions="Center" VerticalOptions="Center" />
-                        </Border>
-                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
-                            <Label Text="תבשיל ירקות" Style="{StaticResource RowHeadline}" />
-                            <Label Style="{StaticResource RowDetail}">
-                                <Label.FormattedText>
-                                    <FormattedString>
-                                        <Span Text="★ " Style="{StaticResource StarSpan}" />
-                                        <Span Text="4.6  ·  40 דקות" />
-                                    </FormattedString>
-                                </Label.FormattedText>
-                            </Label>
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.Footer>
+                    <VerticalStackLayout Padding="20,0,20,40" Spacing="12">
+                        <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" Color="{StaticResource Primary}" SemanticProperties.Description="טוען מתכונים" />
+                        <VerticalStackLayout Spacing="12" IsVisible="{Binding HasMessage}">
+                            <Label Text="{Binding Message}" Style="{StaticResource BodyText}" />
+                            <Button Text="נסו שוב" Command="{Binding LoadCommand}" Style="{StaticResource SmallButton}" HorizontalOptions="Start" />
                         </VerticalStackLayout>
-                    </Grid>
-                </Border>
-            </VerticalStackLayout>
-        </VerticalStackLayout>
-    </ScrollView>
+                    </VerticalStackLayout>
+                </CollectionView.Footer>
+            </CollectionView>
+        </RefreshView>
+        <!-- מופיע רק אחרי כמה כרטיסים, כי מפיד בלי סוף קשה לחזור להתחלה -->
+        <Button
+            x:Name="TopButton"
+            Text="לתחילת המתכונים"
+            Clicked="OnTopClicked"
+            IsVisible="False"
+            Style="{StaticResource PrimaryButton}"
+            FontSize="15"
+            MinimumHeightRequest="44"
+            CornerRadius="22"
+            Padding="20,8"
+            Margin="0,0,0,20"
+            HorizontalOptions="Center"
+            VerticalOptions="End" />
+    </Grid>
 </ContentPage>

@@ -18,6 +18,9 @@
     FlyoutBackgroundColor="{AppThemeBinding Light={StaticResource GroupedLight}, Dark={StaticResource CellDark}}">
     <Shell.FlyoutHeader>
         <VerticalStackLayout Padding="24,24,24,12" Spacing="2" FlowDirection="RightToLeft">
+            <Border Style="{StaticResource LogoTile}" StrokeShape="RoundRectangle 16" WidthRequest="64" HeightRequest="64" Margin="0,0,0,8" HorizontalOptions="Start">
+                <Image Source="app_logo.png" WidthRequest="44" HeightRequest="44" />
+            </Border>
             <Label Text="מתכונים" Style="{StaticResource LargeTitle}" />
             <Label Text="בחרו מסך לבדיקה" Style="{StaticResource RowDetail}" />
         </VerticalStackLayout>
@@ -39,82 +42,70 @@
                     </VisualStateGroupList>
                 </VisualStateManager.VisualStateGroups>
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" MinimumHeightRequest="48" FlowDirection="RightToLeft">
-                        <Image Source="{Binding FlyoutIcon}" WidthRequest="24" HeightRequest="24" VerticalOptions="Center" />
+                        <Image Source="{Binding FlyoutIcon}" WidthRequest="28" HeightRequest="28" VerticalOptions="Center" />
                         <Label Grid.Column="1" Text="{Binding Title}" Style="{StaticResource RowTitle}" />
                     </Grid>
             </Border>
         </DataTemplate>
     </Shell.ItemTemplate>
 
-    <FlyoutItem Title="דף פתיחה" Route="WelcomePage" Icon="ic_star.png">
+    <FlyoutItem Title="דף פתיחה" Route="WelcomePage" Icon="menu_welcome.png">
         <ShellContent ContentTemplate="{DataTemplate views:WelcomePage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="התחברות" Route="LoginPage" Icon="ic_lock.png">
+    <FlyoutItem Title="התחברות" Route="LoginPage" Icon="menu_lock.png">
         <ShellContent ContentTemplate="{DataTemplate views:LoginPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="הרשמה" Route="RegisterPage" Icon="ic_person_add.png">
+    <FlyoutItem Title="הרשמה" Route="RegisterPage" Icon="menu_person_add.png">
         <ShellContent ContentTemplate="{DataTemplate views:RegisterPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="שחזור סיסמה" Route="ForgotPasswordPage" Icon="ic_key.png">
+    <FlyoutItem Title="שחזור סיסמה" Route="ForgotPasswordPage" Icon="menu_key.png">
         <ShellContent ContentTemplate="{DataTemplate views:ForgotPasswordPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="בית" Route="HomePage" Icon="ic_house.png">
+    <FlyoutItem Title="בית" Route="HomePage" Icon="menu_house.png">
         <ShellContent ContentTemplate="{DataTemplate views:HomePage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="חיפוש וסינון" Route="FilterAndSearchPage" Icon="ic_search.png">
+    <FlyoutItem Title="חיפוש וסינון" Route="FilterAndSearchPage" Icon="menu_search.png">
         <ShellContent ContentTemplate="{DataTemplate views:FilterAndSearchPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="הוספה ועריכת מתכון" Route="RecipeEditingPage" Icon="ic_edit.png">
+    <FlyoutItem Title="הוספה ועריכת מתכון" Route="RecipeEditingPage" Icon="menu_edit.png">
         <ShellContent ContentTemplate="{DataTemplate views:RecipeEditingPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="רשימת קניות" Route="ShopingListPage" Icon="ic_cart.png">
+    <FlyoutItem Title="רשימת קניות" Route="ShopingListPage" Icon="menu_cart.png">
         <ShellContent ContentTemplate="{DataTemplate views:ShopingListPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="פרופיל" Route="ProfilePage" Icon="ic_person.png">
+    <FlyoutItem Title="פרופיל" Route="ProfilePage" Icon="menu_person.png">
         <ShellContent ContentTemplate="{DataTemplate views:ProfilePage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="שמורים ואוספים" Route="SavedCollectionsPage" Icon="ic_bookmark.png">
+    <FlyoutItem Title="שמורים ואוספים" Route="SavedCollectionsPage" Icon="menu_bookmark.png">
         <ShellContent ContentTemplate="{DataTemplate views:SavedCollectionsPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="מזווה" Route="PantryPage" Icon="ic_pantry.png">
+    <FlyoutItem Title="מזווה" Route="PantryPage" Icon="menu_pantry.png">
         <ShellContent ContentTemplate="{DataTemplate views:PantryPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="הגדרות" Route="SettingsPage" Icon="ic_settings.png">
+    <FlyoutItem Title="הגדרות" Route="SettingsPage" Icon="menu_settings.png">
         <ShellContent ContentTemplate="{DataTemplate views:SettingsPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="עזרה ואודות" Route="HelpAboutPage" Icon="ic_help.png">
+    <FlyoutItem Title="עזרה ואודות" Route="HelpAboutPage" Icon="menu_help.png">
         <ShellContent ContentTemplate="{DataTemplate views:HelpAboutPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="לוח בקרה למנהל" Route="AdminDashboardPage" Icon="ic_chart.png">
-        <ShellContent ContentTemplate="{DataTemplate views:AdminDashboardPage}" />
+    <FlyoutItem Title="ניהול" Route="AdminPage" Icon="menu_shield.png">
+        <ShellContent ContentTemplate="{DataTemplate views:AdminPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="ניהול משתמשים" Route="AdminUsersPage" Icon="ic_people.png">
-        <ShellContent ContentTemplate="{DataTemplate views:AdminUsersPage}" />
-    </FlyoutItem>
-
-    <FlyoutItem Title="ניהול מתכונים" Route="AdminRecipesPage" Icon="ic_book.png">
+    <FlyoutItem Title="ניהול מתכונים" Route="AdminRecipesPage" Icon="menu_book.png">
         <ShellContent ContentTemplate="{DataTemplate views:AdminRecipesPage}" />
-    </FlyoutItem>
-
-    <FlyoutItem Title="דיווחים ופיקוח" Route="AdminReportsPage" Icon="ic_flag.png">
-        <ShellContent ContentTemplate="{DataTemplate views:AdminReportsPage}" />
-    </FlyoutItem>
-
-    <FlyoutItem Title="הגדרות מנהל" Route="AdminSettingsPage" Icon="ic_shield.png">
-        <ShellContent ContentTemplate="{DataTemplate views:AdminSettingsPage}" />
     </FlyoutItem>
 </Shell>

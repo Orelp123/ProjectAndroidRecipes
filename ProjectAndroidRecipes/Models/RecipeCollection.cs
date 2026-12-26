@@ -2,8 +2,8 @@ namespace ProjectAndroidRecipes.Models;
 
 public class RecipeCollection
 {
-    public int Id { get; set; } = 0;
-    public int OwnerId { get; set; }
+    public string Id { get; set; } = string.Empty;
+    public string OwnerId { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
     public RecipeVisibility Visibility { get; set; } = RecipeVisibility.Private;
@@ -13,8 +13,6 @@ public class RecipeCollection
 
 public class CollectionRecipe
 {
-    public int CollectionId { get; set; }
-    public int RecipeId { get; set; }
+    public string RecipeId { get; set; } = string.Empty;
     public DateTime AddedAtUtc { get; set; } = DateTime.UtcNow;
 }
-

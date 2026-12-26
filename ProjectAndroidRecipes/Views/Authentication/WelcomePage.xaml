@@ -3,6 +3,8 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="ProjectAndroidRecipes.Views.WelcomePage"
+    xmlns:vm="clr-namespace:ProjectAndroidRecipes.ViewModels"
+    x:DataType="vm:WelcomeVm"
     Title=""
     FlowDirection="RightToLeft">
     <Grid>
@@ -12,22 +14,20 @@
                 <!-- לוגו -->
                 <VerticalStackLayout HorizontalOptions="Center" Spacing="8">
                     <Border
-                        StrokeThickness="0"
                         StrokeShape="RoundRectangle 28"
                         WidthRequest="112"
                         HeightRequest="112"
                         Margin="0,0,0,8"
                         HorizontalOptions="Center"
-                        Background="{StaticResource DishWarm}">
-                        <Label Text="🍲" FontSize="60" HorizontalOptions="Center" VerticalOptions="Center" />
+                        Style="{StaticResource LogoTile}">
+                        <Image Source="app_logo.png" WidthRequest="78" HeightRequest="78" />
                     </Border>
                     <Label Text="המתכונים שלי" Style="{StaticResource LargeTitle}" HorizontalOptions="Center" />
                     <Label Text="בישול פשוט, טעים ומסודר" Style="{StaticResource PageSubtitle}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
                 </VerticalStackLayout>
                 <!-- הרשמה או התחברות -->
                 <VerticalStackLayout Padding="20,0" Spacing="8">
-                    <Button Text="הרשמה או התחברות" Style="{StaticResource PrimaryButton}" />
-                    <Button Text="המשך כאורח" Style="{StaticResource LinkButton}" HorizontalOptions="Center" />
+                    <Button Text="הרשמה או התחברות" Command="{Binding GoToLoginCommand}" Style="{StaticResource PrimaryButton}" />
                 </VerticalStackLayout>
                 <!-- המלצות למתכונים -->
                 <VerticalStackLayout Spacing="12">
@@ -39,8 +39,7 @@
                                 <Grid RowDefinitions="140,*">
                                     <Grid Background="{StaticResource DishRed}">
                                         <Label Text="🍝" FontSize="64" HorizontalOptions="Center" VerticalOptions="Center" />
-                                        <Image Source="recipe1.png" Aspect="AspectFill" />
-                                        <Button Style="{StaticResource PlusButton}" />
+                                        <Button Command="{Binding GoToLoginCommand}" Style="{StaticResource PlusButton}" />
                                     </Grid>
                                     <VerticalStackLayout Grid.Row="1" Padding="14,12,14,14" Spacing="4">
                                         <Label Text="פסטה ברוטב עגבניות" Style="{StaticResource CardTitle}" />
@@ -53,8 +52,7 @@
                                 <Grid RowDefinitions="140,*">
                                     <Grid Background="{StaticResource DishWarm}">
                                         <Label Text="🍳" FontSize="64" HorizontalOptions="Center" VerticalOptions="Center" />
-                                        <Image Source="recipe2.png" Aspect="AspectFill" />
-                                        <Button Style="{StaticResource PlusButton}" />
+                                        <Button Command="{Binding GoToLoginCommand}" Style="{StaticResource PlusButton}" />
                                     </Grid>
                                     <VerticalStackLayout Grid.Row="1" Padding="14,12,14,14" Spacing="4">
                                         <Label Text="שקשוקה קלאסית" Style="{StaticResource CardTitle}" />
@@ -67,8 +65,7 @@
                                 <Grid RowDefinitions="140,*">
                                     <Grid Background="{StaticResource DishCocoa}">
                                         <Label Text="🍰" FontSize="64" HorizontalOptions="Center" VerticalOptions="Center" />
-                                        <Image Source="recipe3.png" Aspect="AspectFill" />
-                                        <Button Style="{StaticResource PlusButton}" />
+                                        <Button Command="{Binding GoToLoginCommand}" Style="{StaticResource PlusButton}" />
                                     </Grid>
                                     <VerticalStackLayout Grid.Row="1" Padding="14,12,14,14" Spacing="4">
                                         <Label Text="עוגת שוקולד" Style="{StaticResource CardTitle}" />
@@ -81,8 +78,7 @@
                                 <Grid RowDefinitions="140,*">
                                     <Grid Background="{StaticResource DishGreen}">
                                         <Label Text="🥗" FontSize="64" HorizontalOptions="Center" VerticalOptions="Center" />
-                                        <Image Source="recipe4.png" Aspect="AspectFill" />
-                                        <Button Style="{StaticResource PlusButton}" />
+                                        <Button Command="{Binding GoToLoginCommand}" Style="{StaticResource PlusButton}" />
                                     </Grid>
                                     <VerticalStackLayout Grid.Row="1" Padding="14,12,14,14" Spacing="4">
                                         <Label Text="סלט יווני" Style="{StaticResource CardTitle}" />
@@ -95,23 +91,5 @@
                 </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
-        <!-- ================= חלון קופץ לאורח (מוסתר כברירת מחדל) ================= -->
-        <Grid
-            x:Name="LoginPrompt"
-            IsVisible="False"
-            BackgroundColor="{AppThemeBinding Light={StaticResource ScrimLight}, Dark={StaticResource ScrimDark}}">
-            <Border Style="{StaticResource GroupCard}" StrokeShape="RoundRectangle 32" Padding="24" Margin="32,0" VerticalOptions="Center">
-                <VerticalStackLayout Spacing="12">
-                    <Image Source="ic_lock.png" WidthRequest="40" HeightRequest="40" HorizontalOptions="Center" />
-                    <Label
-                        Text="התחבר כדי לראות עוד או להוסיף לרשימה"
-                        Style="{StaticResource RowHeadline}"
-                        HorizontalTextAlignment="Center"
-                        Margin="0,0,0,8" />
-                    <Button Text="התחברות" Style="{StaticResource PrimaryButton}" />
-                    <Button Text="ביטול" Style="{StaticResource OutlineButton}" />
-                </VerticalStackLayout>
-            </Border>
-        </Grid>
     </Grid>
 </ContentPage>

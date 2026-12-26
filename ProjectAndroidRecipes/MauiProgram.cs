@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using ProjectAndroidRecipes.Helpers;
 using ProjectAndroidRecipes.Services;
 using ProjectAndroidRecipes.ViewModels;
@@ -32,17 +32,18 @@ public static class MauiProgram
         builder.Services.AddTransient<HelpAboutPage>();
         builder.Services.AddTransient<ProfilePage>();
         builder.Services.AddTransient<SettingsPage>();
-        builder.Services.AddTransient<AdminDashboardPage>();
+        builder.Services.AddTransient<AdminPage>();
         builder.Services.AddTransient<AdminRecipesPage>();
-        builder.Services.AddTransient<AdminReportsPage>();
-        builder.Services.AddTransient<AdminSettingsPage>();
-        builder.Services.AddTransient<AdminUsersPage>();
         builder.Services.AddTransient<ForgotPasswordPage>();
         builder.Services.AddTransient<LoginPage>();
         builder.Services.AddTransient<RegisterPage>();
         builder.Services.AddTransient<WelcomePage>();
         builder.Services.AddTransient<FilterAndSearchPage>();
         builder.Services.AddTransient<HomePage>();
+        builder.Services.AddTransient<RecipeQuizPage>();
+        builder.Services.AddTransient<RecipePage>();
+        builder.Services.AddTransient<RecipeListPage>();
+        builder.Services.AddTransient<RecipePickerPage>();
         builder.Services.AddTransient<RecipeEditingPage>();
         builder.Services.AddTransient<SavedCollectionsPage>();
         builder.Services.AddTransient<PantryPage>();
@@ -55,17 +56,18 @@ public static class MauiProgram
         builder.Services.AddTransient<HelpAboutVm>();
         builder.Services.AddTransient<ProfileVm>();
         builder.Services.AddTransient<SettingsVm>();
-        builder.Services.AddTransient<AdminDashboardVm>();
+        builder.Services.AddTransient<AdminVm>();
         builder.Services.AddTransient<AdminRecipesVm>();
-        builder.Services.AddTransient<AdminReportsVm>();
-        builder.Services.AddTransient<AdminSettingsVm>();
-        builder.Services.AddTransient<AdminUsersVm>();
         builder.Services.AddTransient<ForgotPasswordVm>();
         builder.Services.AddTransient<LoginVm>();
         builder.Services.AddTransient<RegisterVm>();
         builder.Services.AddTransient<WelcomeVm>();
         builder.Services.AddTransient<FilterAndSearchVm>();
         builder.Services.AddTransient<HomeVm>();
+        builder.Services.AddTransient<RecipeQuizVm>();
+        builder.Services.AddTransient<RecipeVm>();
+        builder.Services.AddTransient<RecipeListVm>();
+        builder.Services.AddTransient<RecipePickerVm>();
         builder.Services.AddTransient<RecipeEditingVm>();
         builder.Services.AddTransient<SavedCollectionsVm>();
         builder.Services.AddTransient<PantryVm>();
@@ -76,6 +78,8 @@ public static class MauiProgram
     public static MauiAppBuilder AddServices(this MauiAppBuilder builder)
     {
         builder.Services.AddSingleton<FireBaseServices>();
+        builder.Services.AddSingleton<UserSession>();
+        builder.Services.AddSingleton<CollectionService>();
         return builder;
     }
 }

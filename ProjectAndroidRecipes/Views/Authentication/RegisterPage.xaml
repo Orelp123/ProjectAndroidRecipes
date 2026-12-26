@@ -13,14 +13,13 @@
                 <Button Style="{StaticResource BackButton}" />
                 <VerticalStackLayout HorizontalOptions="Center" Spacing="8">
                     <Border
-                        StrokeThickness="0"
                         StrokeShape="RoundRectangle 22"
                         WidthRequest="88"
                         HeightRequest="88"
                         Margin="0,0,0,8"
                         HorizontalOptions="Center"
-                        Background="{StaticResource DishWarm}">
-                        <Label Text="🍲" FontSize="46" HorizontalOptions="Center" VerticalOptions="Center" />
+                        Style="{StaticResource LogoTile}">
+                        <Image Source="app_logo.png" WidthRequest="60" HeightRequest="60" />
                     </Border>
                     <Label Text="הרשמה" Style="{StaticResource LargeTitle}" HorizontalOptions="Center" />
                     <Label Text="יוצרים חשבון ומתחילים לבשל" Style="{StaticResource PageSubtitle}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
