@@ -79,7 +79,7 @@
                             </Grid>
                         </VerticalStackLayout>
                     </Border>
-                    <Label Text="מומלץ לשלב אותיות, מספרים וסימנים" Style="{StaticResource HintLabel}" />
+                    <Label Text="{Binding PasswordGuide}" Style="{StaticResource HintLabel}" />
                 </VerticalStackLayout>
                 <!-- תנאי שימוש -->
                 <!--<HorizontalStackLayout Spacing="4">

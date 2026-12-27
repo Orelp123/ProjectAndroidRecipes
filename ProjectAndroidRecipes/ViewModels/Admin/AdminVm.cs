@@ -168,11 +168,11 @@ namespace ProjectAndroidRecipes.ViewModels
             }
 
             string? password = await Shell.Current.DisplayPromptAsync($"סיסמה חדשה ל{row.Name}",
-                $"לפחות {RegisterVm.MinPasswordLength} תווים. מסרו אותה רק אחרי שווידאתם מי ביקש", "שמירה", "ביטול");
+                $"לפחות {InputCheck.MinPasswordLength} תווים, עם אות וספרה. מסרו אותה רק אחרי שווידאתם מי ביקש", "שמירה", "ביטול");
             if (password == null) return;
-            if (password.Length < RegisterVm.MinPasswordLength)
+            if (InputCheck.FindPasswordMistake(password) is { Length: > 0 } mistake)
             {
-                await ShowAlert("הסיסמה קצרה מדי", $"צריך לפחות {RegisterVm.MinPasswordLength} תווים");
+                await ShowAlert("הסיסמה לא מתאימה", mistake);
                 return;
             }
             if (await data.UpdateFieldsAsync(GlobalConst.CollectionUsers, row.User.Id, new { Password = password }))
@@ -301,7 +301,7 @@ namespace ProjectAndroidRecipes.ViewModels
         [RelayCommand]
         private async Task SendMessage()
         {
-            if (string.IsNullOrWhiteSpace(MessageTitle) || string.IsNullOrWhiteSpace(MessageText))
+            if (!InputCheck.IsFilled(MessageTitle) || !InputCheck.IsFilled(MessageText))
             {
                 await ShowAlert("ההודעה לא מלאה", "הקלידו כותרת ותוכן להודעה");
                 return;

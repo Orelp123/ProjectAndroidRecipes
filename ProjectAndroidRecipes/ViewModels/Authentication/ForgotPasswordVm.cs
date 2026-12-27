@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ProjectAndroidRecipes.Helpers;
 using ProjectAndroidRecipes.Models;
 using ProjectAndroidRecipes.Services;
 using ProjectAndroidRecipes.Views;
@@ -27,8 +28,8 @@ namespace ProjectAndroidRecipes.ViewModels
         private async Task Send()
         {
             string login = (Login ?? string.Empty).Trim(), contact = (Contact ?? string.Empty).Trim();
-            ErrorMessage = login.Length == 0 ? "כתבו את שם המשתמש או האימייל שלכם"
-                : contact.Length == 0 ? "כתבו איך אפשר לחזור אליכם"
+            ErrorMessage = !InputCheck.IsFilled(login) ? "כתבו את שם המשתמש או האימייל שלכם"
+                : !InputCheck.IsFilled(contact) ? "כתבו איך אפשר לחזור אליכם"
                 : string.Empty;
             if (HasError) return;
 

@@ -33,7 +33,7 @@ namespace ProjectAndroidRecipes.ViewModels
         {
             ErrorMessage = string.Empty;
 
-            if (string.IsNullOrWhiteSpace(UserName) || string.IsNullOrEmpty(Password))
+            if (!InputCheck.IsFilled(UserName) || string.IsNullOrEmpty(Password))
             {
                 ErrorMessage = "הקלידו שם משתמש וסיסמה";
                 return;

@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ProjectAndroidRecipes.Helpers;
 using ProjectAndroidRecipes.Models;
 using ProjectAndroidRecipes.Services;
 
@@ -60,7 +61,7 @@ namespace ProjectAndroidRecipes.ViewModels
         {
             string? text = await Shell.Current.DisplayPromptAsync("הודעה לתמיכה",
                 session.IsSignedIn ? "במה אפשר לעזור?" : "במה אפשר לעזור? כתבו גם איך לחזור אליכם", "שליחה", "ביטול", maxLength: 500);
-            if (string.IsNullOrWhiteSpace(text)) return;
+            if (!InputCheck.IsFilled(text)) return;
             var message = new ContentReport { ReporterId = session.UserId, Reason = ReportReason.Other, Details = text.Trim() };
             if (await data.SaveReportAsync(message)) await Shell.Current.DisplayAlertAsync("ההודעה נשלחה", "תודה, נקרא אותה בקרוב", "אישור");
             else await CollectionService.ShowSaveError();

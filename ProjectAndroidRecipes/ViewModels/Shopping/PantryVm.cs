@@ -86,7 +86,7 @@ namespace ProjectAndroidRecipes.ViewModels
         private async Task AddItem(string? name)
         {
             name = (name ?? NewItemText)?.Trim();
-            if (string.IsNullOrEmpty(name)) return;
+            if (!InputCheck.IsFilled(name)) return;
 
             await gate.WaitAsync();
             try

@@ -69,7 +69,7 @@ namespace ProjectAndroidRecipes.ViewModels
         private async Task AddItem(string? name)
         {
             name = (name ?? NewItemText)?.Trim();
-            if (string.IsNullOrEmpty(name)) return;
+            if (!InputCheck.IsFilled(name)) return;
 
             await gate.WaitAsync();
             try
@@ -123,7 +123,7 @@ namespace ProjectAndroidRecipes.ViewModels
             string? text = await Shell.Current.DisplayPromptAsync(row.Name, "כמה לקנות?", "שמירה", "ביטול",
                 keyboard: Keyboard.Numeric, initialValue: row.Item.Quantity.ToString("0.##", CultureInfo.InvariantCulture));
             if (text == null) return;
-            if (!decimal.TryParse(text.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal quantity) || quantity <= 0)
+            if (!InputCheck.TryReadQuantity(text, out decimal quantity) || quantity <= 0)
             {
                 await ShowAlert("כמות לא תקינה", "הקלידו מספר גדול מאפס");
                 return;

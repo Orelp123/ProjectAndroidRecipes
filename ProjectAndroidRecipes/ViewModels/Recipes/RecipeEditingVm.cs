@@ -223,7 +223,7 @@ namespace ProjectAndroidRecipes.ViewModels
         private async Task SaveRecipe(RecipeStatus status)
         {
             if (!await session.RequireSignInAsync("כדי שהמתכון יופיע בפרופיל שלכם. מה שמילאתם יישאר כאן")) return;
-            if (string.IsNullOrWhiteSpace(Name))
+            if (!InputCheck.IsFilled(Name))
             {
                 await ShowAlert("חסר שם", "הקלידו שם למתכון");
                 return;
@@ -231,12 +231,12 @@ namespace ProjectAndroidRecipes.ViewModels
 
             // A draft may be incomplete, but whatever was typed has to be a valid number.
             bool isDraft = status == RecipeStatus.Draft;
-            if (!isDraft && string.IsNullOrWhiteSpace(PrepTimeMinutes))
+            if (!isDraft && !InputCheck.IsFilled(PrepTimeMinutes))
             {
                 await ShowAlert("חסר זמן הכנה", "כתבו כמה דקות לוקח להכין את המתכון");
                 return;
             }
-            if (!isDraft && string.IsNullOrWhiteSpace(Servings))
+            if (!isDraft && !InputCheck.IsFilled(Servings))
             {
                 await ShowAlert("חסר מספר מנות", "כתבו לכמה מנות המתכון מספיק");
                 return;
@@ -251,19 +251,18 @@ namespace ProjectAndroidRecipes.ViewModels
                 await ShowAlert("מספר המנות לא תקין", "הקלידו מספר שלם גדול מאפס");
                 return;
             }
-            if (Ingredients.Any(r => string.IsNullOrWhiteSpace(r.Name) && (!string.IsNullOrWhiteSpace(r.Quantity) || r.SelectedUnit != MeasurementUnit.None)))
+            if (Ingredients.Any(r => !InputCheck.IsFilled(r.Name) && (InputCheck.IsFilled(r.Quantity) || r.SelectedUnit != MeasurementUnit.None)))
             {
                 await ShowAlert("חסר שם למרכיב", "יש מרכיב עם כמות או יחידה, אבל בלי שם");
                 return;
             }
 
             var ingredients = new List<RecipeIngredient>();
-            foreach (var row in Ingredients.Where(r => !string.IsNullOrWhiteSpace(r.Name)))
+            foreach (var row in Ingredients.Where(r => InputCheck.IsFilled(r.Name)))
             {
                 decimal quantity = 0;
-                if (!string.IsNullOrWhiteSpace(row.Quantity) &&
-                    !decimal.TryParse(row.Quantity.Replace(',', '.'), NumberStyles.AllowDecimalPoint,
-                        CultureInfo.InvariantCulture, out quantity))
+                if (InputCheck.IsFilled(row.Quantity) &&
+                    !InputCheck.TryReadQuantity(row.Quantity, out quantity))
                 {
                     await ShowAlert("כמות לא תקינה", $"בדקו את הכמות של {row.Name}");
                     return;
@@ -278,7 +277,7 @@ namespace ProjectAndroidRecipes.ViewModels
             }
 
             var steps = Steps
-                .Where(s => !string.IsNullOrWhiteSpace(s.Instruction))
+                .Where(s => InputCheck.IsFilled(s.Instruction))
                 .Select((s, i) => new RecipeStep { Id = i + 1, Order = i + 1, Instructions = s.Instruction.Trim() })
                 .ToList();
 
@@ -359,8 +358,8 @@ namespace ProjectAndroidRecipes.ViewModels
         private static bool TryReadNumber(string? text, bool allowEmpty, out int value)
         {
             value = 0;
-            if (string.IsNullOrWhiteSpace(text)) return allowEmpty;
-            return int.TryParse(text, out value) && value > 0;
+            if (!InputCheck.IsFilled(text)) return allowEmpty;
+            return InputCheck.TryReadNumber(text, out value);
         }
 
         private void RenumberSteps()
