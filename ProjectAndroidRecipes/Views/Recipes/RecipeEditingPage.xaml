@@ -18,6 +18,8 @@
         <!-- תוכן נגלל: שדות, מרכיבים, שלבים, תחתית -->
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Padding="20,4,20,40" Spacing="24">
+                <!-- לבדיקות בלבד: ממלא את הטופס במתכון לדוגמה -->
+                <Button Text="מילוי מתכון לבדיקה" Command="{Binding FillTestCommand}" IsVisible="{Binding CanFillTest}" Style="{StaticResource SecondaryButton}" />
                 <!-- איך המתכון ייראה: אמוג'י או תמונה -->
                 <VerticalStackLayout Spacing="8">
                     <Label Text="איך המתכון ייראה" Style="{StaticResource GroupHeader}" />

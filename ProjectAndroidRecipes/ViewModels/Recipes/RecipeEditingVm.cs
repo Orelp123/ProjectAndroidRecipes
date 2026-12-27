@@ -61,6 +61,12 @@ namespace ProjectAndroidRecipes.ViewModels
         public bool HasChanges => Snapshot() != original;
         public string PageTitle => IsEditing ? "עריכת מתכון" : "הוספת מתכון";
         public string SubmitButtonText => CanSaveDraft ? "פרסום" : "שמירת השינויים";
+        // Only in Debug builds, so people who use the real app never see the button.
+#if DEBUG
+        public bool CanFillTest => !IsEditing;
+#else
+        public bool CanFillTest => false;
+#endif
         public bool HasNoPhoto => Photo == null;
         public bool UsesEmoji => !UsesPhoto;
         public EmojiPickerVm EmojiPicker { get; } = new(EmojiPickerVm.Food, "🍲");
@@ -176,6 +182,15 @@ namespace ProjectAndroidRecipes.ViewModels
                 System.Diagnostics.Debug.WriteLine($"Error adding photo: {ex}");
                 await ShowAlert("שגיאה", "לא הצלחנו להוסיף את התמונה");
             }
+        }
+
+        // Fills a new recipe with one of the starter recipes, to test without typing. Every tap picks another one.
+        [RelayCommand]
+        private void FillTest()
+        {
+            var recipe = StarterRecipes.All[Random.Shared.Next(StarterRecipes.All.Count)];
+            FillForm(recipe);
+            Name = $"{recipe.Title} (בדיקה)";
         }
 
         // Publishing sends the recipe to the admin approval list.
@@ -391,12 +406,19 @@ namespace ProjectAndroidRecipes.ViewModels
         {
             ClearForm();
             editing = recipe;
+            FillForm(recipe);
+            FormOpened();
+        }
+
+        private void FillForm(Recipe recipe)
+        {
             Name = recipe.Title;
             Description = recipe.Description ?? string.Empty;
             PrepTimeMinutes = recipe.PreparationTimeMinutes > 0 ? recipe.PreparationTimeMinutes.ToString() : string.Empty;
             Servings = recipe.Servings > 0 ? recipe.Servings.ToString() : string.Empty;
             Difficulty = recipe.Difficulty;
             ShowCategories(Categories.Select(c => c.Name), (recipe.Categories ?? []).Append(recipe.Category).OfType<string>());
+            photoBytes = null;
             savedPhoto = recipe.ImageUrl;
             Photo = QuizResult.ReadPhoto(recipe.ImageUrl);
             UsesPhoto = Photo != null;
@@ -417,7 +439,6 @@ namespace ProjectAndroidRecipes.ViewModels
                 Steps.Clear();
                 foreach (var step in steps.OrderBy(s => s.Order)) Steps.Add(new StepRow { Instruction = step.Instructions });
             }
-            FormOpened();
         }
 
         private void FormOpened()
@@ -425,6 +446,7 @@ namespace ProjectAndroidRecipes.ViewModels
             original = Snapshot();
             OnPropertyChanged(nameof(IsEditing));
             OnPropertyChanged(nameof(CanSaveDraft));
+            OnPropertyChanged(nameof(CanFillTest));
             OnPropertyChanged(nameof(PageTitle));
             OnPropertyChanged(nameof(SubmitButtonText));
         }
