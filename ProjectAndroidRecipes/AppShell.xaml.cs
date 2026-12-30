@@ -4,13 +4,13 @@ namespace ProjectAndroidRecipes;
 
 public partial class AppShell : Shell
 {
-    public AppShell()
+    public AppShell(Services.UserSession session)
     {
         InitializeComponent();
         PageNavigation.RegisterRoutes();
 
         // Someone who is already logged in starts at the home page.
-        if (Services.UserSession.HasSavedUser) CurrentItem = Items.First(i => i.Route == "HomePage");
+        if (session.IsSignedIn) CurrentItem = Items.First(i => i.Route == "HomePage");
     }
 
     protected override void OnNavigating(ShellNavigatingEventArgs args)

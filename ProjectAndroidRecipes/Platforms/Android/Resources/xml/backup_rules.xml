@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The encrypted login can only be read on this phone, so it stays out of the backup. The file name starts with the ApplicationId. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="com.companyname.projectandroidrecipes.microsoft.maui.essentials.preferences.xml" />
+</full-backup-content>

@@ -4,27 +4,85 @@ using ProjectAndroidRecipes.Views;
 
 namespace ProjectAndroidRecipes.Services
 {
-    // Remembers who is logged in, also after the app closes. Only the id and name are kept on the phone.
+    // Remembers who is logged in, also after the app closes. Only the id and name are kept on the phone, encrypted.
     public class UserSession(FireBaseServices data)
     {
         private const string IdKey = "session_user_id";
         private const string NameKey = "session_user_name";
 
-        public string UserId => Preferences.Default.Get(IdKey, string.Empty);
-        public string UserName => Preferences.Default.Get(NameKey, string.Empty);
+        // Reading the encrypted copy is slow, so it is read once when the app opens.
+        public string UserId { get; private set; } = string.Empty;
+        public string UserName { get; private set; } = string.Empty;
         public bool IsSignedIn => UserId.Length > 0;
-        public static bool HasSavedUser => Preferences.Default.ContainsKey(IdKey);
 
-        public void SignIn(User user)
+        // Runs before the first page is chosen. Task.Run keeps the wait from blocking itself.
+        public void Load() => Task.Run(LoadAsync).GetAwaiter().GetResult();
+
+        private async Task LoadAsync()
         {
-            Preferences.Default.Set(IdKey, user.Id);
-            Preferences.Default.Set(NameKey, user.UserName ?? string.Empty);
+            // Older versions kept the login unencrypted. It moves over once, so nobody has to log in again.
+            string oldId = Preferences.Default.Get(IdKey, string.Empty);
+            if (oldId.Length > 0)
+            {
+                UserId = oldId;
+                UserName = Preferences.Default.Get(NameKey, string.Empty);
+                if (!await SaveAsync()) return;
+                Preferences.Default.Remove(IdKey);
+                Preferences.Default.Remove(NameKey);
+                return;
+            }
+
+            try
+            {
+                string id = await SecureStorage.Default.GetAsync(IdKey) ?? string.Empty;
+                UserName = await SecureStorage.Default.GetAsync(NameKey) ?? string.Empty;
+                UserId = id;
+            }
+            catch (Exception ex)
+            {
+                // The key of the phone changed, so the login can't be read anymore.
+                System.Diagnostics.Debug.WriteLine($"Error reading the login: {ex.Message}");
+                SignOut();
+            }
+        }
+
+        // If saving fails, the user stays logged in until the app closes.
+        public async Task SignInAsync(User user)
+        {
+            UserId = user.Id;
+            UserName = user.UserName ?? string.Empty;
+            await SaveAsync();
+        }
+
+        private async Task<bool> SaveAsync()
+        {
+            try
+            {
+                await SecureStorage.Default.SetAsync(IdKey, UserId);
+                await SecureStorage.Default.SetAsync(NameKey, UserName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error saving the login: {ex.Message}");
+                return false;
+            }
         }
 
         public void SignOut()
         {
+            UserId = UserName = string.Empty;
             Preferences.Default.Remove(IdKey);
             Preferences.Default.Remove(NameKey);
+            try
+            {
+                SecureStorage.Default.Remove(IdKey);
+                SecureStorage.Default.Remove(NameKey);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error removing the login: {ex.Message}");
+            }
         }
 
         public async Task AskSignOutAsync()

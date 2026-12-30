@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The encrypted login can only be read on this phone, so it stays out of the backup. The file name starts with the ApplicationId. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="com.companyname.projectandroidrecipes.microsoft.maui.essentials.preferences.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="com.companyname.projectandroidrecipes.microsoft.maui.essentials.preferences.xml" />
+    </device-transfer>
+</data-extraction-rules>

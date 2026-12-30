@@ -64,7 +64,7 @@ namespace ProjectAndroidRecipes.ViewModels
                 ErrorMessage = "לא הצלחנו להשלים את ההרשמה, נסו שוב";
                 return;
             }
-            session.SignIn(user);
+            await session.SignInAsync(user);
             Clear();
             await PageNavigation.FinishSignInAsync();
         }

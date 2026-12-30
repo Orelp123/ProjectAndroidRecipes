@@ -69,7 +69,7 @@ namespace ProjectAndroidRecipes.ViewModels
                 return;
             }
 
-            session.SignIn(user);
+            await session.SignInAsync(user);
             Clear();
             await PageNavigation.FinishSignInAsync();
         }
